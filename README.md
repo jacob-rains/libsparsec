@@ -15,6 +15,7 @@ A small sparse matrix solver library written in C.
 
 ## Dependencies
 libcsparse has no external dependencies beyond libc.
+[bear](https://github.com/rizsotto/Bear) is required to generate compile_commands.json, and memory leak checks require [valgrind](https://valgrind.org/), but neither are necessary to compile the library.
 
 ## Compiling
 The library can be compiled by running
@@ -24,6 +25,18 @@ make
 The tests can be run with
 ```bash
 make test
+```
+To create a compile_commands.json file for clangd, first make sure [bear](https://github.com/rizsotto/Bear) is installed and then run
+```bash
+make all
+```
+or
+```bash
+make compile_commands.json
+```
+To test for memory leaks, make sure [valgrind](https://valgrind.org/) is installed and run
+```bash
+make valgrind
 ```
 
 ## Using libcsparse
