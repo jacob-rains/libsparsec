@@ -39,6 +39,94 @@ static void compute_residual(
 	}
 }
 
+static void BiCGStab_step(
+	const SparseMatrix* matrix,
+	Vector* guess,
+	Vector* residual,
+	const Vector* residual_0,
+	Vector* search,
+	Vector* work_vector_1,
+	Vector* work_vector_2
+) {
+	// Ap = A @ p
+	matrix->matvec(matrix, search, work_vector_1);
+	// rdr: float = r.dot(r0)
+	const fp_t res_product = Vector_dot(residual, residual_0);
+	// alpha = rdr / dot(Ap, r0)
+	const fp_t guess_step = res_product / Vector_dot(work_vector_1, residual_0);
+	// s = r - alpha * Ap
+	Vector_axby(1.0, residual, -guess_step, work_vector_1, residual);
+	// As = A @ s
+	matrix->matvec(matrix, residual, work_vector_2);
+	// omega = dot(As, s) / dot(As, As)
+	const fp_t grad_step = Vector_dot(work_vector_2, residual)
+						 / Vector_dot(work_vector_2, work_vector_2);
+	// x += alpha * p + omega * s
+	for (idx_t i = 0; i < guess->length; i++) {
+		guess->array[i] +=
+			guess_step * search->array[i] + grad_step * residual->array[i];
+	}
+	// r = s - omega * As
+	Vector_axby(1.0, residual, -grad_step, work_vector_2, residual);
+	// beta = dot(r, r0) * alpha / (rdr * omega)
+	const fp_t search_step = Vector_dot(residual, residual_0) * guess_step
+						   / (res_product * grad_step);
+	// p = r + beta * (p - omega * Ap)
+	for (idx_t i = 0; i < search->length; i++) {
+		search->array[i] = residual->array[i] + search_step * (
+			search->array[i] - grad_step * work_vector_1->array[i]
+		);
+	}
+}
+
+SolverResult BiCGStab_solve(
+	void* ptr,
+	const SparseMatrix* matrix,
+	const Vector* rhs,
+	Vector* guess
+) {
+	const PBiCGStab* self = (PBiCGStab*) ptr;
+	// Initialize vectors
+	Vector residual = Vector_empty(rhs->length);
+	Vector residual_0 = Vector_empty(rhs->length);
+	Vector search = Vector_empty(rhs->length);
+	Vector work_vector_1 = Vector_empty(rhs->length);
+	Vector work_vector_2 = Vector_empty(rhs->length);
+	compute_residual(matrix, guess, rhs, &residual);
+	Vector_copy_Vector(&residual_0, &residual);
+	Vector_copy_Vector(&search, &residual);
+
+	SolverResult result = {
+		.converged = false,
+		.iterations = self->options.max_iter,
+	};
+	for (size_t iter = 0; iter < self->options.max_iter; iter++) {
+		BiCGStab_step(
+			matrix,
+			guess,
+			&residual,
+			&residual_0,
+			&search,
+			&work_vector_1,
+			&work_vector_2
+		);
+		result.residual_norm = Vector_norm(&residual);
+		if (result.residual_norm < self->options.rel_tol * Vector_norm(guess)) {
+			result.converged = true;
+			result.iterations = iter + 1;
+			break;
+		}
+	}
+
+	Vector_deinit(&residual);
+	Vector_deinit(&residual_0);
+	Vector_deinit(&search);
+	Vector_deinit(&work_vector_1);
+	Vector_deinit(&work_vector_2);
+
+	return result;
+}
+
 static void PBiCGStab_step(
 	const SparseMatrix* matrix,
 	Vector* guess,
@@ -86,6 +174,8 @@ SolverResult PBiCGStab_solve(
 	Vector* guess
 ) {
 	const PBiCGStab* self = (PBiCGStab*) ptr;
+	// If no preconditioner is specified, just do regular BiCGStab
+	if (self->options.preconditioner == NULL) return BiCGStab_solve(ptr, matrix, rhs, guess);
 	// Initialize vectors
 	Vector residual = Vector_empty(rhs->length);
 	Vector residual_0 = Vector_empty(rhs->length);
