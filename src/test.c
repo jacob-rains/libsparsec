@@ -31,113 +31,113 @@ typedef enum { PASS = 0, FAIL = 1 } TestResult;
 typedef TestResult(*test_fn)(void);
 
 fp_t error_norm(const Vector* v_1, const Vector* v_2) {
-	fp_t result = 0;
-	for (idx_t v_i = 0; v_i < v_1->length; v_i++) {
-		result += sqrt((v_1->array[v_i] - v_2->array[v_i]) 
-					 * (v_1->array[v_i] - v_2->array[v_i]));
-	}
-	return result;
+    fp_t result = 0;
+    for (idx_t v_i = 0; v_i < v_1->length; v_i++) {
+        result += sqrt((v_1->array[v_i] - v_2->array[v_i]) 
+                     * (v_1->array[v_i] - v_2->array[v_i]));
+    }
+    return result;
 }
 
 bool is_close(const fp_t num_1, const fp_t num_2) {
-	return fabs(num_1 - num_2) < CLOSE_TOL;
+    return fabs(num_1 - num_2) < CLOSE_TOL;
 }
 
 bool are_close(const Vector* v_1, const Vector* v_2) {
-	return error_norm(v_1, v_2) < CLOSE_TOL;
+    return error_norm(v_1, v_2) < CLOSE_TOL;
 }
 
 TestResult fail_test(size_t line) {
-	printf(ANSI_COLOR_RED "TEST FAILED ON LINE %zu\n" ANSI_COLOR_RESET, line);
-	return FAIL;
+    printf(ANSI_COLOR_RED "TEST FAILED ON LINE %zu\n" ANSI_COLOR_RESET, line);
+    return FAIL;
 }
 
 TestResult test_vector_print() {
-	printf("test_vector_print()\n");
-	Vector vector = Vector_zeros(10);
-	Vector_print(&vector);
+    printf("test_vector_print()\n");
+    Vector vector = Vector_zeros(10);
+    Vector_print(&vector);
 
-	Vector_deinit(&vector);
-	
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    Vector_deinit(&vector);
+    
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_vector_dot() {
-	printf("test_vector_dot()\n");
-	const fp_t vector_1_array[] = { 2.345, 2.3, -0.3 };
-	const fp_t vector_2_array[] = { -1.2, 3.33, -8 };
-	Vector vector_1 = Vector_empty(3);
-	Vector vector_2 = Vector_empty(3);
-	Vector_copy_array(&vector_1, vector_1_array, 3);
-	Vector_copy_array(&vector_2, vector_2_array, 3);
-	const fp_t true_product = 2.345 * -1.2 + 2.3 * 3.33 + -.3 * -8;
-	const fp_t test_product = Vector_dot(&vector_1, &vector_2);
-	if (!is_close(true_product, test_product))
-		return fail_test(__LINE__ - 1);
+    printf("test_vector_dot()\n");
+    const fp_t vector_1_array[] = { 2.345, 2.3, -0.3 };
+    const fp_t vector_2_array[] = { -1.2, 3.33, -8 };
+    Vector vector_1 = Vector_empty(3);
+    Vector vector_2 = Vector_empty(3);
+    Vector_copy_array(&vector_1, vector_1_array, 3);
+    Vector_copy_array(&vector_2, vector_2_array, 3);
+    const fp_t true_product = 2.345 * -1.2 + 2.3 * 3.33 + -.3 * -8;
+    const fp_t test_product = Vector_dot(&vector_1, &vector_2);
+    if (!is_close(true_product, test_product))
+        return fail_test(__LINE__ - 1);
 
-	Vector_deinit(&vector_1);
-	Vector_deinit(&vector_2);
-	
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    Vector_deinit(&vector_1);
+    Vector_deinit(&vector_2);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_vector_norm() {
-	printf("test_vector_norm()\n");
-	const fp_t vector_array[] = { 2.345, 2.3, -0.3 };
-	Vector vector = Vector_empty(3);
-	Vector_copy_array(&vector, vector_array, 3);
-	const fp_t true_norm = 3.298336702036346;
-	const fp_t test_norm = Vector_norm(&vector);
-	if (!is_close(true_norm, test_norm))
-		return fail_test(__LINE__ - 1);
+    printf("test_vector_norm()\n");
+    const fp_t vector_array[] = { 2.345, 2.3, -0.3 };
+    Vector vector = Vector_empty(3);
+    Vector_copy_array(&vector, vector_array, 3);
+    const fp_t true_norm = 3.298336702036346;
+    const fp_t test_norm = Vector_norm(&vector);
+    if (!is_close(true_norm, test_norm))
+        return fail_test(__LINE__ - 1);
 
-	Vector_deinit(&vector);
-	
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    Vector_deinit(&vector);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_vector_axby() {
-	printf("test_vector_axby()\n");
-	const fp_t coeff_1 = 3.14;
-	const fp_t coeff_2 = -2.718;
-	const fp_t vector_1_array[] = { 2.345, 2.3, -0.3 };
-	const fp_t vector_2_array[] = { -1.2, 3.33, -8 };
-	const fp_t true_result_array[] = {
-		coeff_1 * vector_1_array[0] + coeff_2 * vector_2_array[0],
-		coeff_1 * vector_1_array[1] + coeff_2 * vector_2_array[1],
-		coeff_1 * vector_1_array[2] + coeff_2 * vector_2_array[2],
-	};
-	Vector vector_1 = Vector_empty(3);
-	Vector vector_2 = Vector_empty(3);
-	Vector test_result = Vector_empty(3);
-	Vector true_result = Vector_empty(3);
-	Vector_copy_array(&vector_1, vector_1_array, 3);
-	Vector_copy_array(&vector_2, vector_2_array, 3);
-	Vector_copy_array(&true_result, true_result_array, 3);
+    printf("test_vector_axby()\n");
+    const fp_t coeff_1 = 3.14;
+    const fp_t coeff_2 = -2.718;
+    const fp_t vector_1_array[] = { 2.345, 2.3, -0.3 };
+    const fp_t vector_2_array[] = { -1.2, 3.33, -8 };
+    const fp_t true_result_array[] = {
+        coeff_1 * vector_1_array[0] + coeff_2 * vector_2_array[0],
+        coeff_1 * vector_1_array[1] + coeff_2 * vector_2_array[1],
+        coeff_1 * vector_1_array[2] + coeff_2 * vector_2_array[2],
+    };
+    Vector vector_1 = Vector_empty(3);
+    Vector vector_2 = Vector_empty(3);
+    Vector test_result = Vector_empty(3);
+    Vector true_result = Vector_empty(3);
+    Vector_copy_array(&vector_1, vector_1_array, 3);
+    Vector_copy_array(&vector_2, vector_2_array, 3);
+    Vector_copy_array(&true_result, true_result_array, 3);
 
-	Vector_axby(coeff_1, &vector_1, coeff_2, &vector_2, &test_result);
-	if (!are_close(&true_result, &test_result))
-		return fail_test(__LINE__ - 1);
+    Vector_axby(coeff_1, &vector_1, coeff_2, &vector_2, &test_result);
+    if (!are_close(&true_result, &test_result))
+        return fail_test(__LINE__ - 1);
 
-	Vector_deinit(&vector_1);
-	Vector_deinit(&vector_2);
-	Vector_deinit(&true_result);
-	Vector_deinit(&test_result);
-	
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    Vector_deinit(&vector_1);
+    Vector_deinit(&vector_2);
+    Vector_deinit(&true_result);
+    Vector_deinit(&test_result);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_coomatrix_get() {
-	printf("test_coomatrix_get()\n");
-	idx_t nrows = 8;
-	idx_t ncols = 6;
-	idx_t nnz = 7;
+    printf("test_coomatrix_get()\n");
+    idx_t nrows = 8;
+    idx_t ncols = 6;
+    idx_t nnz = 7;
 
-	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+    COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
     // [1   |  3     ]
     // [  2 |        ]
     // [----+--------] // Intentional blank line
@@ -147,32 +147,32 @@ TestResult test_coomatrix_get() {
     // [----+--------] // Intentional blank bottom lines
     // [----+--------]
     //      ^ Intentional blank column
-	const idx_t mat_rows[] = { 0, 0, 1, 3, 4, 5, 5 };
-	const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
-	const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
-	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+    const idx_t mat_rows[] = { 0, 0, 1, 3, 4, 5, 5 };
+    const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
+    const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	if (sp_mat.get(&sp_mat, 2, 2) != 0) return fail_test(__LINE__);
-	if (sp_mat.get(&sp_mat, 5, 4) != 9) return fail_test(__LINE__);
-	if (sp_mat.get(&sp_mat, 5, 5) != 3) return fail_test(__LINE__);
-	if (sp_mat.get(&sp_mat, 6, 2) != 0) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 2, 2) != 0) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 5, 4) != 9) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 5, 5) != 3) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 6, 2) != 0) return fail_test(__LINE__);
 
-	COOMatrix_free(&mat);
+    COOMatrix_free(&mat);
 
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_csrmatrix_get() {
-	printf("test_csrmatrix_get()\n");
-	idx_t nrows = 8;
-	idx_t ncols = 6;
-	idx_t nnz = 7;
-	
-	CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
+    printf("test_csrmatrix_get()\n");
+    idx_t nrows = 8;
+    idx_t ncols = 6;
+    idx_t nnz = 7;
+
+    CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
     // [1   |  3     ]
     // [  2 |        ]
     // [----+--------] // Intentional blank line
@@ -182,33 +182,33 @@ TestResult test_csrmatrix_get() {
     // [----+--------] // Intentional blank bottom lines
     // [----+--------]
     //      ^ Intentional blank column
-	const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
-	const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
-	const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-	memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
-	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
-	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+    const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
+    const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
+    const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+    memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
+    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	if (sp_mat.get(&sp_mat, 2, 2) != 0) return fail_test(__LINE__);
-	if (sp_mat.get(&sp_mat, 5, 4) != 9) return fail_test(__LINE__);
-	if (sp_mat.get(&sp_mat, 5, 5) != 3) return fail_test(__LINE__);
-	if (sp_mat.get(&sp_mat, 6, 2) != 0) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 2, 2) != 0) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 5, 4) != 9) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 5, 5) != 3) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 6, 2) != 0) return fail_test(__LINE__);
 
-	CSRMatrix_free(&mat);
+    CSRMatrix_free(&mat);
 
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_jacobi_preconditioner() {
-	printf("test_jacobi_preconditioner()\n");
-	idx_t nrows = 6;
-	idx_t ncols = 6;
-	idx_t nnz = 7;
+    printf("test_jacobi_preconditioner()\n");
+    idx_t nrows = 6;
+    idx_t ncols = 6;
+    idx_t nnz = 7;
 
-	// Initialize CSR Matrix
-	CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
+    // Initialize CSR Matrix
+    CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
     // [1   |  3     ]
     // [  2 |        ]
     // [----+--------] // Intentional blank line
@@ -216,59 +216,59 @@ TestResult test_jacobi_preconditioner() {
     // [    |    3   ]
     // [    |    9  3]
     //      ^ Intentional blank column
-	const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7 };
-	const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
-	const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+    const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7 };
+    const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
+    const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
 
-	// Copy data to CSR Matrix
-	memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
-	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    // Copy data to CSR Matrix
+    memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
+    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
 
-	// Get SparseMatrix interface from CSRMatrix
-	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+    // Get SparseMatrix interface from CSRMatrix
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	// Initialize Jacobi Preconditioner
-	JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
+    // Initialize Jacobi Preconditioner
+    JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
 
-	// Get preconditioner interface
-	Preconditioner precon = jacobi_precon.preconditioner(&jacobi_precon);
+    // Get preconditioner interface
+    Preconditioner precon = jacobi_precon.preconditioner(&jacobi_precon);
 
-	// Initialize input vector
-	Vector in_vec = Vector_zeros(nrows);
-	const fp_t in_vec_data[] = { 1, 2, 0, -1, 3, 3 };
-	Vector_copy_array(&in_vec, in_vec_data, nrows);
+    // Initialize input vector
+    Vector in_vec = Vector_zeros(nrows);
+    const fp_t in_vec_data[] = { 1, 2, 0, -1, 3, 3 };
+    Vector_copy_array(&in_vec, in_vec_data, nrows);
 
-	// Initialize true result for testing
-	Vector true_precon_vec = Vector_zeros(nrows);
-	const fp_t true_precon_vec_data[] = { 1, 1, 0, 1, 1, 1 };
-	Vector_copy_array(&true_precon_vec, true_precon_vec_data, nrows);
+    // Initialize true result for testing
+    Vector true_precon_vec = Vector_zeros(nrows);
+    const fp_t true_precon_vec_data[] = { 1, 1, 0, 1, 1, 1 };
+    Vector_copy_array(&true_precon_vec, true_precon_vec_data, nrows);
 
-	// Compute preconditioner from matrix
-	precon.compute_preconditioner(&precon, &sp_mat);
-	// Precondition input vector
-	precon.precondition(&precon, &in_vec, &in_vec);
+    // Compute preconditioner from matrix
+    precon.compute_preconditioner(&precon, &sp_mat);
+    // Precondition input vector
+    precon.precondition(&precon, &in_vec, &in_vec);
 
-	// Test equality
-	if (!are_close(&in_vec, &true_precon_vec)) return fail_test(__LINE__);
+    // Test equality
+    if (!are_close(&in_vec, &true_precon_vec)) return fail_test(__LINE__);
 
-	// Free memory
-	Vector_deinit(&in_vec);
-	Vector_deinit(&true_precon_vec);
-	JacobiPreconditioner_free(&jacobi_precon);
-	CSRMatrix_free(&mat);
+    // Free memory
+    Vector_deinit(&in_vec);
+    Vector_deinit(&true_precon_vec);
+    JacobiPreconditioner_free(&jacobi_precon);
+    CSRMatrix_free(&mat);
 
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_coomatrix_matvecs() {
-	printf("test_coomatrix_matvecs()\n");
-	idx_t nrows = 8;
-	idx_t ncols = 6;
-	idx_t nnz = 7;
-	
-	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+    printf("test_coomatrix_matvecs()\n");
+    idx_t nrows = 8;
+    idx_t ncols = 6;
+    idx_t nnz = 7;
+
+    COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
     // [1   |  3     ]
     // [  2 |        ]
     // [----+--------] // Intentional blank line
@@ -278,53 +278,53 @@ TestResult test_coomatrix_matvecs() {
     // [----+--------] // Intentional blank bottom lines
     // [----+--------]
     //      ^ Intentional blank column
-	const idx_t mat_rows[] = { 0, 0, 1, 3, 4, 5, 5 };
-	const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
-	const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
-	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+    const idx_t mat_rows[] = { 0, 0, 1, 3, 4, 5, 5 };
+    const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
+    const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	Vector in_vector = Vector_empty(ncols);
-	Vector in_vector_transpose = Vector_empty(nrows);
-	Vector out_vector = Vector_empty(nrows);
-	Vector out_vector_transpose = Vector_empty(ncols);
-	Vector out_vector_true = Vector_empty(nrows);
-	Vector out_vector_transpose_true = Vector_empty(ncols);
-	const fp_t in_data[] = { 1, -1, 5, -2, 3, 2 };
-	const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
-	const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
-	const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
-	Vector_copy_array(&in_vector, in_data, ncols);
-	Vector_copy_array(&in_vector_transpose, in_data_transpose, nrows);
-	Vector_copy_array(&out_vector_true, out_data_true, nrows);
-	Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ncols);
+    Vector in_vector = Vector_empty(ncols);
+    Vector in_vector_transpose = Vector_empty(nrows);
+    Vector out_vector = Vector_empty(nrows);
+    Vector out_vector_transpose = Vector_empty(ncols);
+    Vector out_vector_true = Vector_empty(nrows);
+    Vector out_vector_transpose_true = Vector_empty(ncols);
+    const fp_t in_data[] = { 1, -1, 5, -2, 3, 2 };
+    const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
+    const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
+    const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
+    Vector_copy_array(&in_vector, in_data, ncols);
+    Vector_copy_array(&in_vector_transpose, in_data_transpose, nrows);
+    Vector_copy_array(&out_vector_true, out_data_true, nrows);
+    Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ncols);
 
-	if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
-	if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
-	if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
-	if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
+    if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
+    if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
+    if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
+    if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
 
-	Vector_deinit(&in_vector);
-	Vector_deinit(&out_vector);
-	Vector_deinit(&out_vector_true);
-	Vector_deinit(&out_vector_transpose_true);
-	Vector_deinit(&in_vector_transpose);
-	Vector_deinit(&out_vector_transpose);
-	COOMatrix_free(&mat);
-	
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    Vector_deinit(&in_vector);
+    Vector_deinit(&out_vector);
+    Vector_deinit(&out_vector_true);
+    Vector_deinit(&out_vector_transpose_true);
+    Vector_deinit(&in_vector_transpose);
+    Vector_deinit(&out_vector_transpose);
+    COOMatrix_free(&mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_csrmatrix_matvecs() {
-	printf("test_csrmatrix_matvecs()\n");
-	idx_t nrows = 8;
-	idx_t ncols = 6;
-	idx_t nnz = 7;
-	
-	CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
+    printf("test_csrmatrix_matvecs()\n");
+    idx_t nrows = 8;
+    idx_t ncols = 6;
+    idx_t nnz = 7;
+
+    CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
     // [1   |  3     ]
     // [  2 |        ]
     // [----+--------] // Intentional blank line
@@ -334,424 +334,424 @@ TestResult test_csrmatrix_matvecs() {
     // [----+--------] // Intentional blank bottom lines
     // [----+--------]
     //      ^ Intentional blank column
-	const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
-	const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
-	const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-	memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
-	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
-	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+    const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
+    const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
+    const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+    memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
+    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	Vector in_vector = Vector_empty(ncols);
-	Vector in_vector_transpose = Vector_empty(nrows);
-	Vector out_vector = Vector_empty(nrows);
-	Vector out_vector_transpose = Vector_empty(ncols);
-	Vector out_vector_true = Vector_empty(nrows);
-	Vector out_vector_transpose_true = Vector_empty(ncols);
-	const fp_t in_data[] = { 1, -1, 5, -2, 3, 2 };
-	const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
-	const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
-	const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
-	Vector_copy_array(&in_vector, in_data, ncols);
-	Vector_copy_array(&in_vector_transpose, in_data_transpose, nrows);
-	Vector_copy_array(&out_vector_true, out_data_true, nrows);
-	Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ncols);
+    Vector in_vector = Vector_empty(ncols);
+    Vector in_vector_transpose = Vector_empty(nrows);
+    Vector out_vector = Vector_empty(nrows);
+    Vector out_vector_transpose = Vector_empty(ncols);
+    Vector out_vector_true = Vector_empty(nrows);
+    Vector out_vector_transpose_true = Vector_empty(ncols);
+    const fp_t in_data[] = { 1, -1, 5, -2, 3, 2 };
+    const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
+    const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
+    const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
+    Vector_copy_array(&in_vector, in_data, ncols);
+    Vector_copy_array(&in_vector_transpose, in_data_transpose, nrows);
+    Vector_copy_array(&out_vector_true, out_data_true, nrows);
+    Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ncols);
 
-	if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
-	if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
-	if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
-	if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
+    if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
+    if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
+    if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
+    if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
 
-	Vector_deinit(&in_vector);
-	Vector_deinit(&out_vector);
-	Vector_deinit(&out_vector_true);
-	Vector_deinit(&out_vector_transpose_true);
-	Vector_deinit(&in_vector_transpose);
-	Vector_deinit(&out_vector_transpose);
-	CSRMatrix_free(&mat);
-	
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    Vector_deinit(&in_vector);
+    Vector_deinit(&out_vector);
+    Vector_deinit(&out_vector_true);
+    Vector_deinit(&out_vector_transpose_true);
+    Vector_deinit(&in_vector_transpose);
+    Vector_deinit(&out_vector_transpose);
+    CSRMatrix_free(&mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_coomatrix_interface() {
-	printf("test_coomatrix_interface()\n");
-	idx_t nrows = 5;
-	idx_t ncols = 5;
-	idx_t nnz = 10;
-	
-	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
-	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+    printf("test_coomatrix_interface()\n");
+    idx_t nrows = 5;
+    idx_t ncols = 5;
+    idx_t nnz = 10;
 
-	if (sp_mat.nrows(&sp_mat) != nrows) return fail_test(__LINE__);
-	if (sp_mat.ncols(&sp_mat) != ncols) return fail_test(__LINE__);
-	if (sp_mat.nnz(&sp_mat) != nnz) return fail_test(__LINE__);
+    COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	Vector in_vector_good = Vector_empty(ncols);
-	Vector out_vector_good = Vector_empty(nrows);
-	Vector in_vector_bad = Vector_empty(ncols + 1);
-	Vector out_vector_bad = Vector_empty(nrows + 2);
+    if (sp_mat.nrows(&sp_mat) != nrows) return fail_test(__LINE__);
+    if (sp_mat.ncols(&sp_mat) != ncols) return fail_test(__LINE__);
+    if (sp_mat.nnz(&sp_mat) != nnz) return fail_test(__LINE__);
 
-	if (sp_mat.matvec(&sp_mat, &in_vector_good, &out_vector_good) != NO_ERROR)
-		return fail_test(__LINE__ - 1);
-	if (sp_mat.matvec(&sp_mat, &in_vector_bad, &out_vector_good) != INPUT_VECTOR_DIMENSION_MISMATCH)
-		return fail_test(__LINE__ - 1);
-	if (sp_mat.matvec(&sp_mat, &in_vector_good, &out_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
-		return fail_test(__LINE__ - 1);
-	// Here in_ and out_ vectors are swapped since we're dealing with transposes
-	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_good) != NO_ERROR)
-		return fail_test(__LINE__ - 1);
-	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_bad, &in_vector_good) != INPUT_VECTOR_DIMENSION_MISMATCH)
-		return fail_test(__LINE__ - 1);
-	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
-		return fail_test(__LINE__ - 1);
-	
-	Vector_deinit(&in_vector_good);
-	Vector_deinit(&in_vector_bad);
-	Vector_deinit(&out_vector_good);
-	Vector_deinit(&out_vector_bad);
-	COOMatrix_free(&mat);
-	
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    Vector in_vector_good = Vector_empty(ncols);
+    Vector out_vector_good = Vector_empty(nrows);
+    Vector in_vector_bad = Vector_empty(ncols + 1);
+    Vector out_vector_bad = Vector_empty(nrows + 2);
+
+    if (sp_mat.matvec(&sp_mat, &in_vector_good, &out_vector_good) != NO_ERROR)
+        return fail_test(__LINE__ - 1);
+    if (sp_mat.matvec(&sp_mat, &in_vector_bad, &out_vector_good) != INPUT_VECTOR_DIMENSION_MISMATCH)
+        return fail_test(__LINE__ - 1);
+    if (sp_mat.matvec(&sp_mat, &in_vector_good, &out_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
+        return fail_test(__LINE__ - 1);
+    // Here in_ and out_ vectors are swapped since we're dealing with transposes
+    if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_good) != NO_ERROR)
+        return fail_test(__LINE__ - 1);
+    if (sp_mat.transpose_matvec(&sp_mat, &out_vector_bad, &in_vector_good) != INPUT_VECTOR_DIMENSION_MISMATCH)
+        return fail_test(__LINE__ - 1);
+    if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
+        return fail_test(__LINE__ - 1);
+
+    Vector_deinit(&in_vector_good);
+    Vector_deinit(&in_vector_bad);
+    Vector_deinit(&out_vector_good);
+    Vector_deinit(&out_vector_bad);
+    COOMatrix_free(&mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_coomatrix_meta() {
-	printf("test_coomatrix_meta()\n");
-	idx_t nrows = 5;
-	idx_t ncols = 5;
-	idx_t nnz = 10;
-	
-	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
-	
-	if (mat.nrows != nrows) return fail_test(__LINE__);
-	if (mat.ncols != ncols) return fail_test(__LINE__);
-	if (mat.nonzeros != nnz) return fail_test(__LINE__);
-	
-	COOMatrix_free(&mat);
+    printf("test_coomatrix_meta()\n");
+    idx_t nrows = 5;
+    idx_t ncols = 5;
+    idx_t nnz = 10;
 
-	if (mat.nrows != 0) return fail_test(__LINE__);
-	if (mat.ncols != 0) return fail_test(__LINE__);
-	if (mat.nonzeros != 0) return fail_test(__LINE__);
-	if (mat.row_idx != NULL) return fail_test(__LINE__);
-	if (mat.col_idx != NULL) return fail_test(__LINE__);
-	if (mat.data != NULL) return fail_test(__LINE__);
-	
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+
+    if (mat.nrows != nrows) return fail_test(__LINE__);
+    if (mat.ncols != ncols) return fail_test(__LINE__);
+    if (mat.nonzeros != nnz) return fail_test(__LINE__);
+
+    COOMatrix_free(&mat);
+
+    if (mat.nrows != 0) return fail_test(__LINE__);
+    if (mat.ncols != 0) return fail_test(__LINE__);
+    if (mat.nonzeros != 0) return fail_test(__LINE__);
+    if (mat.row_idx != NULL) return fail_test(__LINE__);
+    if (mat.col_idx != NULL) return fail_test(__LINE__);
+    if (mat.data != NULL) return fail_test(__LINE__);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_bicgstab_step() {
-	printf("test_bicgstab_step()\n");
-	idx_t nrows = 5;
-	idx_t ncols = nrows;
-	idx_t nnz = 13;
+    printf("test_bicgstab_step()\n");
+    idx_t nrows = 5;
+    idx_t ncols = nrows;
+    idx_t nnz = 13;
 
-	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+    COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
     // [ 4  -1   0   0   0 ]
     // [-1   3  -1   0   0 ]
     // [ 0  -1   3  -1   0 ]
     // [ 0   0  -1   3  -1 ]
     // [ 0   0   0  -1   3 ]
-	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
-	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
-	const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
-	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+    const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
+    const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
+    const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	// Initialize vectors
-	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
-	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
-	const fp_t true_step_result_array[] = {  // True value after one iteration
-		0.05825371913243593,
-		-0.1035325226761542,
-		0.43520904384295434,
-		0.6368178526192039,
-		0.7232321715384776
-	};
-	Vector guess = Vector_empty(nrows);
-	Vector rhs = Vector_empty(nrows);
-	Vector true_step_result = Vector_empty(nrows);
-	Vector_copy_array(&guess, init_guess_array, ncols);
-	Vector_copy_array(&true_step_result, true_step_result_array, ncols);
-	Vector_copy_array(&rhs, rhs_array, nrows);
+    // Initialize vectors
+    const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
+    const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
+    const fp_t true_step_result_array[] = {  // True value after one iteration
+        0.05825371913243593,
+        -0.1035325226761542,
+        0.43520904384295434,
+        0.6368178526192039,
+        0.7232321715384776
+    };
+    Vector guess = Vector_empty(nrows);
+    Vector rhs = Vector_empty(nrows);
+    Vector true_step_result = Vector_empty(nrows);
+    Vector_copy_array(&guess, init_guess_array, ncols);
+    Vector_copy_array(&true_step_result, true_step_result_array, ncols);
+    Vector_copy_array(&rhs, rhs_array, nrows);
 
-	// Define PBiCGStab options
-	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
-	options.max_iter = 1;
+    // Define PBiCGStab options
+    PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
+    options.max_iter = 1;
 
-	// Define solver and obtain solver interface
-	PBiCGStab bicgstab_solver = PBiCGStab_init(options);
-	Solver solver_interface = bicgstab_solver.solver(&bicgstab_solver);
+    // Define solver and obtain solver interface
+    PBiCGStab bicgstab_solver = PBiCGStab_init(options);
+    Solver solver_interface = bicgstab_solver.solver(&bicgstab_solver);
 
-	// Run solver for one step
-	solver_interface.solve(
-		&solver_interface,
-		&sp_mat,
-		&rhs,
-		&guess
-	);
+    // Run solver for one step
+    solver_interface.solve(
+        &solver_interface,
+        &sp_mat,
+        &rhs,
+        &guess
+    );
 
-	// Test closeness
-	if (!are_close(&guess, &true_step_result)) return fail_test(__LINE__);
+    // Test closeness
+    if (!are_close(&guess, &true_step_result)) return fail_test(__LINE__);
 
-	// Free memory
-	Vector_deinit(&guess);
-	Vector_deinit(&rhs);
-	Vector_deinit(&true_step_result);
-	COOMatrix_free(&mat);
+    // Free memory
+    Vector_deinit(&guess);
+    Vector_deinit(&rhs);
+    Vector_deinit(&true_step_result);
+    COOMatrix_free(&mat);
 
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_bicgstab() {
-	printf("test_bicgstab()\n");
-	idx_t nrows = 5;
-	idx_t ncols = nrows;
-	idx_t nnz = 13;
+    printf("test_bicgstab()\n");
+    idx_t nrows = 5;
+    idx_t ncols = nrows;
+    idx_t nnz = 13;
 
-	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+    COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
     // [ 4  -1   0   0   0 ]
     // [-1   3  -1   0   0 ]
     // [ 0  -1   3  -1   0 ]
     // [ 0   0  -1   3  -1 ]
     // [ 0   0   0  -1   3 ]
-	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
-	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
-	const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
-	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+    const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
+    const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
+    const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	// Initialize vectors
-	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
-	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
-	const fp_t true_solution_array[] = {
-		0.0767788944723618,
-		-0.05988442211055276,
-		0.39956783919597993,
-		0.5895879396984925,
-		0.6521959798994975
-	};
-	Vector guess = Vector_empty(nrows);
-	Vector rhs = Vector_empty(nrows);
-	Vector true_solution = Vector_empty(nrows);
-	Vector_copy_array(&guess, init_guess_array, ncols);
-	Vector_copy_array(&rhs, rhs_array, nrows);
-	Vector_copy_array(&true_solution, true_solution_array, ncols);
+    // Initialize vectors
+    const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
+    const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
+    const fp_t true_solution_array[] = {
+        0.0767788944723618,
+        -0.05988442211055276,
+        0.39956783919597993,
+        0.5895879396984925,
+        0.6521959798994975
+    };
+    Vector guess = Vector_empty(nrows);
+    Vector rhs = Vector_empty(nrows);
+    Vector true_solution = Vector_empty(nrows);
+    Vector_copy_array(&guess, init_guess_array, ncols);
+    Vector_copy_array(&rhs, rhs_array, nrows);
+    Vector_copy_array(&true_solution, true_solution_array, ncols);
 
-	// Define PBiCGStab options
-	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
+    // Define PBiCGStab options
+    PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
 
-	// Define solver and obtain solver interface
-	PBiCGStab bicgstab_solver = PBiCGStab_init(options);
-	Solver solver_interface = bicgstab_solver.solver(&bicgstab_solver);
+    // Define solver and obtain solver interface
+    PBiCGStab bicgstab_solver = PBiCGStab_init(options);
+    Solver solver_interface = bicgstab_solver.solver(&bicgstab_solver);
 
-	// Run solver
-	SolverResult result = solver_interface.solve(
-		&solver_interface,
-		&sp_mat,
-		&rhs,
-		&guess
-	);
+    // Run solver
+    SolverResult result = solver_interface.solve(
+        &solver_interface,
+        &sp_mat,
+        &rhs,
+        &guess
+    );
 
-	// Test convergence
-	if (!result.converged) return fail_test(__LINE__);
-	if (!are_close(&true_solution, &guess)) return fail_test(__LINE__);
-	if (result.residual_norm > options.rel_tol * Vector_norm(&guess)) 
-		return fail_test(__LINE__ - 1);
-	printf(ANSI_COLOR_GREEN "Converged in %zu iterations.\n" ANSI_COLOR_RESET,
-		result.iterations);
+    // Test convergence
+    if (!result.converged) return fail_test(__LINE__);
+    if (!are_close(&true_solution, &guess)) return fail_test(__LINE__);
+    if (result.residual_norm > options.rel_tol * Vector_norm(&guess)) 
+        return fail_test(__LINE__ - 1);
+    printf(ANSI_COLOR_GREEN "Converged in %zu iterations.\n" ANSI_COLOR_RESET,
+        result.iterations);
 
-	// Free memory
-	Vector_deinit(&guess);
-	Vector_deinit(&rhs);
-	Vector_deinit(&true_solution);
-	COOMatrix_free(&mat);
+    // Free memory
+    Vector_deinit(&guess);
+    Vector_deinit(&rhs);
+    Vector_deinit(&true_solution);
+    COOMatrix_free(&mat);
 
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_pbicgstab_step() {
-	printf("test_pbicgstab_step()\n");
-	idx_t nrows = 5;
-	idx_t ncols = nrows;
-	idx_t nnz = 13;
+    printf("test_pbicgstab_step()\n");
+    idx_t nrows = 5;
+    idx_t ncols = nrows;
+    idx_t nnz = 13;
 
-	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+    COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
     // [ 4  -1   0   0   0 ]
     // [-1   3  -1   0   0 ]
     // [ 0  -1   3  -1   0 ]
     // [ 0   0  -1   3  -1 ]
     // [ 0   0   0  -1   3 ]
-	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
-	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
-	const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
-	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+    const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
+    const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
+    const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	// Initialize vectors
-	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
-	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
-	const fp_t true_step_result_array[] = {  // True value after one iteration
-		-0.05962169700201625,
-		-0.20843119976698982,
-		0.4417607064663456,
-		0.652990459803876,
-		0.716384887192933
-	};
-	Vector guess = Vector_empty(nrows);
-	Vector rhs = Vector_empty(nrows);
-	Vector true_step_result = Vector_empty(nrows);
-	Vector_copy_array(&guess, init_guess_array, ncols);
-	Vector_copy_array(&true_step_result, true_step_result_array, ncols);
-	Vector_copy_array(&rhs, rhs_array, nrows);
+    // Initialize vectors
+    const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
+    const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
+    const fp_t true_step_result_array[] = {  // True value after one iteration
+        -0.05962169700201625,
+        -0.20843119976698982,
+        0.4417607064663456,
+        0.652990459803876,
+        0.716384887192933
+    };
+    Vector guess = Vector_empty(nrows);
+    Vector rhs = Vector_empty(nrows);
+    Vector true_step_result = Vector_empty(nrows);
+    Vector_copy_array(&guess, init_guess_array, ncols);
+    Vector_copy_array(&true_step_result, true_step_result_array, ncols);
+    Vector_copy_array(&rhs, rhs_array, nrows);
 
-	JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
-	Preconditioner precon_interface = jacobi_precon.preconditioner(&jacobi_precon);
-	precon_interface.compute_preconditioner(&precon_interface, &sp_mat);
+    JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
+    Preconditioner precon_interface = jacobi_precon.preconditioner(&jacobi_precon);
+    precon_interface.compute_preconditioner(&precon_interface, &sp_mat);
 
-	// Define PBiCGStab options
-	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
-	options.max_iter = 1;
-	options.preconditioner = &precon_interface;
+    // Define PBiCGStab options
+    PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
+    options.max_iter = 1;
+    options.preconditioner = &precon_interface;
 
-	// Define solver and obtain solver interface
-	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
-	Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
+    // Define solver and obtain solver interface
+    PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
+    Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
 
-	// Run solver for one step
-	solver_interface.solve(
-		&solver_interface,
-		&sp_mat,
-		&rhs,
-		&guess
-	);
+    // Run solver for one step
+    solver_interface.solve(
+        &solver_interface,
+        &sp_mat,
+        &rhs,
+        &guess
+    );
 
-	// Test closeness
-	if (!are_close(&guess, &true_step_result)) return fail_test(__LINE__);
+    // Test closeness
+    if (!are_close(&guess, &true_step_result)) return fail_test(__LINE__);
 
-	// Free memory
-	Vector_deinit(&guess);
-	Vector_deinit(&rhs);
-	Vector_deinit(&true_step_result);
-	COOMatrix_free(&mat);
-	JacobiPreconditioner_free(&jacobi_precon);
+    // Free memory
+    Vector_deinit(&guess);
+    Vector_deinit(&rhs);
+    Vector_deinit(&true_step_result);
+    COOMatrix_free(&mat);
+    JacobiPreconditioner_free(&jacobi_precon);
 
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 TestResult test_pbicgstab() {
-	printf("test_pbicgstab()\n");
-	idx_t nrows = 5;
-	idx_t ncols = nrows;
-	idx_t nnz = 13;
+    printf("test_pbicgstab()\n");
+    idx_t nrows = 5;
+    idx_t ncols = nrows;
+    idx_t nnz = 13;
 
-	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+    COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
     // [ 4  -1   0   0   0 ]
     // [-1   3  -1   0   0 ]
     // [ 0  -1   3  -1   0 ]
     // [ 0   0  -1   3  -1 ]
     // [ 0   0   0  -1   3 ]
-	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
-	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
-	const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
-	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+    const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
+    const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
+    const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	// Initialize vectors
-	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
-	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
-	const fp_t true_solution_array[] = {
-		0.0767788944723618,
-		-0.05988442211055276,
-		0.39956783919597993,
-		0.5895879396984925,
-		0.6521959798994975
-	};
-	Vector guess = Vector_empty(nrows);
-	Vector rhs = Vector_empty(nrows);
-	Vector true_solution = Vector_empty(nrows);
-	Vector_copy_array(&guess, init_guess_array, ncols);
-	Vector_copy_array(&rhs, rhs_array, nrows);
-	Vector_copy_array(&true_solution, true_solution_array, ncols);
+    // Initialize vectors
+    const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
+    const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
+    const fp_t true_solution_array[] = {
+        0.0767788944723618,
+        -0.05988442211055276,
+        0.39956783919597993,
+        0.5895879396984925,
+        0.6521959798994975
+    };
+    Vector guess = Vector_empty(nrows);
+    Vector rhs = Vector_empty(nrows);
+    Vector true_solution = Vector_empty(nrows);
+    Vector_copy_array(&guess, init_guess_array, ncols);
+    Vector_copy_array(&rhs, rhs_array, nrows);
+    Vector_copy_array(&true_solution, true_solution_array, ncols);
 
-	JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
-	Preconditioner precon_interface = jacobi_precon.preconditioner(&jacobi_precon);
-	precon_interface.compute_preconditioner(&precon_interface, &sp_mat);
+    JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
+    Preconditioner precon_interface = jacobi_precon.preconditioner(&jacobi_precon);
+    precon_interface.compute_preconditioner(&precon_interface, &sp_mat);
 
-	// Define PBiCGStab options
-	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
-	options.preconditioner = &precon_interface;
+    // Define PBiCGStab options
+    PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
+    options.preconditioner = &precon_interface;
 
-	// Define solver and obtain solver interface
-	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
-	Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
+    // Define solver and obtain solver interface
+    PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
+    Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
 
-	// Run solver
-	SolverResult result = solver_interface.solve(
-		&solver_interface,
-		&sp_mat,
-		&rhs,
-		&guess
-	);
+    // Run solver
+    SolverResult result = solver_interface.solve(
+        &solver_interface,
+        &sp_mat,
+        &rhs,
+        &guess
+    );
 
-	// Test convergence
-	if (!result.converged) return fail_test(__LINE__);
-	if (!are_close(&true_solution, &guess)) return fail_test(__LINE__);
-	if (result.residual_norm > options.rel_tol * Vector_norm(&guess)) 
-		return fail_test(__LINE__ - 1);
-	printf(ANSI_COLOR_GREEN "Converged in %zu iterations.\n" ANSI_COLOR_RESET,
-		result.iterations);
+    // Test convergence
+    if (!result.converged) return fail_test(__LINE__);
+    if (!are_close(&true_solution, &guess)) return fail_test(__LINE__);
+    if (result.residual_norm > options.rel_tol * Vector_norm(&guess)) 
+        return fail_test(__LINE__ - 1);
+    printf(ANSI_COLOR_GREEN "Converged in %zu iterations.\n" ANSI_COLOR_RESET,
+        result.iterations);
 
-	// Free memory
-	Vector_deinit(&guess);
-	Vector_deinit(&rhs);
-	Vector_deinit(&true_solution);
-	COOMatrix_free(&mat);
-	JacobiPreconditioner_free(&jacobi_precon);
+    // Free memory
+    Vector_deinit(&guess);
+    Vector_deinit(&rhs);
+    Vector_deinit(&true_solution);
+    COOMatrix_free(&mat);
+    JacobiPreconditioner_free(&jacobi_precon);
 
-	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-	return PASS;
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
 }
 
 int main() {
-	test_fn tests[] = {
-		// test_vector_print,
-		test_vector_dot,
-		test_vector_norm,
-		test_vector_axby,
-		test_csrmatrix_get,
-		test_coomatrix_get,
-		test_jacobi_preconditioner,
-		test_coomatrix_meta,
-		test_coomatrix_interface,
-		test_coomatrix_matvecs,
-		test_csrmatrix_matvecs,
-		test_bicgstab_step,
-		test_bicgstab,
-		test_pbicgstab_step,
-		test_pbicgstab,
-	};
-	
-	size_t num_errors = 0;
-	
-	for (size_t test_i = 0; test_i < sizeof(tests) / sizeof(test_fn); test_i++) {
-		num_errors += tests[test_i]();
-	}
-	
-	printf((num_errors) ? ANSI_COLOR_RED "%zu errors.\n" ANSI_COLOR_RESET
-						: ANSI_COLOR_GREEN "%zu errors.\n" ANSI_COLOR_RESET, num_errors);
-	
-	return 0;
+    test_fn tests[] = {
+        // test_vector_print,
+        test_vector_dot,
+        test_vector_norm,
+        test_vector_axby,
+        test_csrmatrix_get,
+        test_coomatrix_get,
+        test_jacobi_preconditioner,
+        test_coomatrix_meta,
+        test_coomatrix_interface,
+        test_coomatrix_matvecs,
+        test_csrmatrix_matvecs,
+        test_bicgstab_step,
+        test_bicgstab,
+        test_pbicgstab_step,
+        test_pbicgstab,
+    };
+
+    size_t num_errors = 0;
+
+    for (size_t test_i = 0; test_i < sizeof(tests) / sizeof(test_fn); test_i++) {
+        num_errors += tests[test_i]();
+    }
+
+    printf((num_errors) ? ANSI_COLOR_RED "%zu errors.\n" ANSI_COLOR_RESET
+                        : ANSI_COLOR_GREEN "%zu errors.\n" ANSI_COLOR_RESET, num_errors);
+
+    return 0;
 }
