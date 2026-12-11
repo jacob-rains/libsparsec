@@ -644,6 +644,7 @@ TestResult test_pbicgstab_step() {
 	Vector_deinit(&rhs);
 	Vector_deinit(&true_step_result);
 	COOMatrix_free(&mat);
+	JacobiPreconditioner_free(&jacobi_precon);
 
 	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
 	return PASS;
