@@ -136,6 +136,20 @@ static void PBiCGStab_step(
 	Vector* work_vector_1,
 	Vector* work_vector_2
 ) {
+    // y: Vector = precon.apply_inverse(p)
+    // Ay: Vector = A @ y
+    // rdr: float = r.dot(r0)
+    // alpha: float = rdr / Ay.dot(r0)
+    // s: Vector = r - alpha * Ay
+    // z: Vector = precon.apply_inverse(s)
+    // Az: Vector = A @ z
+    // kit: Vector = precon.apply_left_inverse(Az)
+    // omega: float = kit.dot(precon.apply_left_inverse(s)) / kit.dot(kit)
+    // x += alpha * y + omega * z
+    // r = s - omega * Az
+    // beta: float = r.dot(r0) * alpha / (rdr * omega)
+    // p = r + beta * (p - omega * Ay)
+
 	// Ap = A @ p
 	matrix->matvec(matrix, search, work_vector_1);
 	// rdr: float = r.dot(r0)
