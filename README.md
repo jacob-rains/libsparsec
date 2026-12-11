@@ -1,4 +1,4 @@
-# LIBCSPARSE
+# LIBSPARSEC
 A small sparse matrix solver library written in C.
 
 ## Features
@@ -14,7 +14,7 @@ A small sparse matrix solver library written in C.
         - Jacobi Preconditioner
 
 ## Dependencies
-libcsparse has no external dependencies beyond libc.
+libsparsec has no external dependencies beyond libc.
 [bear](https://github.com/rizsotto/Bear) is required to generate compile_commands.json, and memory leak checks require [valgrind](https://valgrind.org/), but neither are necessary to compile the library.
 
 ## Compiling
@@ -39,15 +39,15 @@ To test for memory leaks, make sure [valgrind](https://valgrind.org/) is install
 make valgrind
 ```
 
-## Using libcsparse
-To compile your program with libcsparse, make sure to include the gcc flags:
+## Using libsparsec
+To compile your program with libsparsec, make sure to include the gcc flags:
 ```bash
--I<path/to/inc> -L<path/to/lib> -lcsparse
+-I<path/to/inc> -L<path/to/lib> -lsparsec
 ```
 for example:
 ```bash
-gcc <your-program.c> -o out -Icsparse/inc -Lcsparse/lib -lcsparse
+gcc <your-program.c> -o out -Isparsec/inc -Lsparsec/lib -lsparsec
 ```
 
 ## License
-libcsparse is free software and is licensed under the [GNU AGPLv3](LICENSE.txt)
+libsparsec is free software and is licensed under the [GNU AGPLv3](LICENSE.txt)

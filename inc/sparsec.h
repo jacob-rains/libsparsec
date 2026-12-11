@@ -1,4 +1,4 @@
-// csparse.h: Main header file to include all relevant functions.
+// sparsec.h: Main header file to include all relevant functions.
 //
 // Copyright (C) 2026  Jacob Rains
 //
@@ -14,11 +14,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
-#ifndef CSPARSE_H_
-#define CSPARSE_H_
+#ifndef SPARSEC_H_
+#define SPARSEC_H_
 
 #include "sparsematrix.h"
 #include "preconditioners.h"
 #include "solvers.h"
 
-#endif // CSPARSE_H_
+#endif // SPARSEC_H_
