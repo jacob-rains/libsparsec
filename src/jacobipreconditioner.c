@@ -49,7 +49,7 @@ void Jacobi_left_precondition(const void* ptr, const Vector* vector, Vector* out
 }
 
 void Jacobi_right_precondition(const void* ptr, const Vector* vector, Vector* out) {
-	const JacobiPreconditioner* self = (JacobiPreconditioner*) ptr;
+	(void)ptr; // Prevent unused parameter warning
 	// Do nothing since Jacobi isn't a split preconditioner
 	Vector_copy_Vector(out, vector);
 }
