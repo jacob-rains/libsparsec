@@ -249,7 +249,7 @@ TestResult test_jacobi_preconditioner() {
 	// Compute preconditioner from matrix
 	precon.compute_preconditioner(&precon, &sp_mat);
 	// Precondition input vector
-	precon.precondition(&precon, &in_vec);
+	precon.precondition(&precon, &in_vec, &in_vec);
 
 	// Test equality
 	if (!are_close(&in_vec, &true_precon_vec)) return fail_test(__LINE__);

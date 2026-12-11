@@ -43,9 +43,15 @@ void Jacobi_compute_preconditioner(void* ptr, const SparseMatrix* matrix) {
 	}
 }
 
-void Jacobi_precondition(const void* ptr, Vector* vector) {
+void Jacobi_left_precondition(const void* ptr, const Vector* vector, Vector* out) {
 	const JacobiPreconditioner* self = (JacobiPreconditioner*) ptr;
-	for (idx_t i = 0; i < self->size; i++) vector->array[i] *= self->diag[i];
+	for (idx_t i = 0; i < self->size; i++) out->array[i] = vector->array[i] * self->diag[i];
+}
+
+void Jacobi_right_precondition(const void* ptr, const Vector* vector, Vector* out) {
+	const JacobiPreconditioner* self = (JacobiPreconditioner*) ptr;
+	// Do nothing since Jacobi isn't a split preconditioner
+	Vector_copy_Vector(out, vector);
 }
 
 Preconditioner JacobiPreconditioner_preconditioner(void* ptr) {
@@ -54,7 +60,8 @@ Preconditioner JacobiPreconditioner_preconditioner(void* ptr) {
 	PreconditionerVTable result_vtable = {
 		.impl_ptr = ptr,
 		.compute_preconditioner_impl = Jacobi_compute_preconditioner,
-		.precondition_impl = Jacobi_precondition,
+		.left_precondition_impl = Jacobi_left_precondition,
+		.right_precondition_impl = Jacobi_right_precondition,
 	};
 	result.vtable = result_vtable;
 
