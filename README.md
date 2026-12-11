@@ -40,7 +40,7 @@ make valgrind
 ```
 
 ## Using libsparsec
-To compile your program with libsparsec, make sure to include the gcc flags:
+To compile your program with libsparsec, include "sparsec.h" and make sure to include the gcc flags:
 ```bash
 -I<path/to/inc> -L<path/to/lib> -lsparsec
 ```
