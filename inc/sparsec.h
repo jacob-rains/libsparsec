@@ -17,6 +17,8 @@
 #ifndef SPARSEC_H_
 #define SPARSEC_H_
 
+// This is the main file to include all parts of libsparsec
+
 #include "sparsematrix.h"
 #include "preconditioners.h"
 #include "solvers.h"
