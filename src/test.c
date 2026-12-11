@@ -486,8 +486,8 @@ TestResult test_bicgstab_step() {
 	options.max_iter = 1;
 
 	// Define solver and obtain solver interface
-	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
-	Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
+	PBiCGStab bicgstab_solver = PBiCGStab_init(options);
+	Solver solver_interface = bicgstab_solver.solver(&bicgstab_solver);
 
 	// Run solver for one step
 	solver_interface.solve(
@@ -551,8 +551,8 @@ TestResult test_bicgstab() {
 	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
 
 	// Define solver and obtain solver interface
-	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
-	Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
+	PBiCGStab bicgstab_solver = PBiCGStab_init(options);
+	Solver solver_interface = bicgstab_solver.solver(&bicgstab_solver);
 
 	// Run solver
 	SolverResult result = solver_interface.solve(
@@ -619,10 +619,12 @@ TestResult test_pbicgstab_step() {
 
 	JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
 	Preconditioner precon_interface = jacobi_precon.preconditioner(&jacobi_precon);
+	precon_interface.compute_preconditioner(&precon_interface, &sp_mat);
 
 	// Define PBiCGStab options
 	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
 	options.max_iter = 1;
+	options.preconditioner = &precon_interface;
 
 	// Define solver and obtain solver interface
 	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
@@ -687,8 +689,13 @@ TestResult test_pbicgstab() {
 	Vector_copy_array(&rhs, rhs_array, nrows);
 	Vector_copy_array(&true_solution, true_solution_array, ncols);
 
+	JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
+	Preconditioner precon_interface = jacobi_precon.preconditioner(&jacobi_precon);
+	precon_interface.compute_preconditioner(&precon_interface, &sp_mat);
+
 	// Define PBiCGStab options
 	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
+	options.preconditioner = &precon_interface;
 
 	// Define solver and obtain solver interface
 	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
@@ -715,6 +722,7 @@ TestResult test_pbicgstab() {
 	Vector_deinit(&rhs);
 	Vector_deinit(&true_solution);
 	COOMatrix_free(&mat);
+	JacobiPreconditioner_free(&jacobi_precon);
 
 	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
 	return PASS;
