@@ -138,42 +138,42 @@ static void PBiCGStab_step(
 ) {
 
 	//// Ap = A @ p
-    // y: Vector = precon.apply_inverse(p)
-    // Ay: Vector = A @ y
+    // pt = precon.apply_inverse(p)
+    // Apt = A @ pt
 	matrix->matvec(matrix, search, work_vector_1);
-	//// rdr: float = r.dot(r0)
-    // rdr: float = r.dot(r0)
+	//// rdr = r.dot(r0)
+    // rdr = r.dot(r0)
 	const fp_t res_product = Vector_dot(residual, residual_0);
 	//// alpha = rdr / dot(Ap, r0)
-    // alpha: float = rdr / Ay.dot(r0)
+    // alpha = rdr / Apt.dot(r0)
 	const fp_t guess_step = res_product / Vector_dot(work_vector_1, residual_0);
 	//// s = r - alpha * Ap
-    // s: Vector = r - alpha * Ay
-    // z: Vector = precon.apply_inverse(s)
+    // s = r - alpha * Apt
+    // st = precon.apply_inverse(s)
 	Vector_axby(1.0, residual, -guess_step, work_vector_1, residual);
 	//// As = A @ s
-    // Az: Vector = A @ z
+    // Ast = A @ st
 	matrix->matvec(matrix, residual, work_vector_2);
 	//// omega = dot(As, s) / dot(As, As)
-    // kit: Vector = precon.apply_left_inverse(Az)
-    // omega: float = kit.dot(precon.apply_left_inverse(s)) / kit.dot(kit)
+    // kit = precon.apply_left_inverse(Ast)
+    // omega = kit.dot(precon.apply_left_inverse(s)) / kit.dot(kit)
 	const fp_t grad_step = Vector_dot(work_vector_2, residual) 
 						 / Vector_dot(work_vector_2, work_vector_2);
 	//// x += alpha * p + omega * s
-    // x += alpha * y + omega * z
+    // x += alpha * pt + omega * st
 	for (idx_t i = 0; i < guess->length; i++) {
 		guess->array[i] += 
 			guess_step * search->array[i] + grad_step * residual->array[i];
 	}
 	//// r = s - omega * As
-    // r = s - omega * Az
+    // r = s - omega * Ast
 	Vector_axby(1.0, residual, -grad_step, work_vector_2, residual);
 	//// beta = dot(r, r0) * alpha / (rdr * omega)
-    // beta: float = r.dot(r0) * alpha / (rdr * omega)
+    // beta = r.dot(r0) * alpha / (rdr * omega)
 	const fp_t search_step = Vector_dot(residual, residual_0) * guess_step 
 						   / (res_product * grad_step);
 	//// p = r + beta * (p - omega * Ap)
-    // p = r + beta * (p - omega * Ay)
+    // p = r + beta * (p - omega * Apt)
 	for (idx_t i = 0; i < search->length; i++) {
 		search->array[i] = residual->array[i] + search_step * (
 			search->array[i] - grad_step * work_vector_1->array[i]
