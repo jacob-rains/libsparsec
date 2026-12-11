@@ -450,14 +450,14 @@ TestResult test_bicgstab_step() {
 	idx_t nnz = 13;
 
 	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
-    // [ 3  -1   0   0   0 ]
+    // [ 4  -1   0   0   0 ]
     // [-1   3  -1   0   0 ]
     // [ 0  -1   3  -1   0 ]
     // [ 0   0  -1   3  -1 ]
     // [ 0   0   0  -1   3 ]
 	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
 	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
-	const fp_t mat_data[] = { 3, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+	const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
 	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
 	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
 	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
@@ -467,11 +467,11 @@ TestResult test_bicgstab_step() {
 	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
 	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
 	const fp_t true_step_result_array[] = {  // True value after one iteration
-		-0.034239691291272134,
-		-0.2104257066296678,
-		0.44386404839956506,
-		0.6400332083630336,
-		0.7227948000157277
+		0.05825371913243593,
+		-0.1035325226761542,
+		0.43520904384295434,
+		0.6368178526192039,
+		0.7232321715384776
 	};
 	Vector guess = Vector_empty(nrows);
 	Vector rhs = Vector_empty(nrows);
@@ -516,14 +516,14 @@ TestResult test_bicgstab() {
 	idx_t nnz = 13;
 
 	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
-    // [ 3  -1   0   0   0 ]
+    // [ 4  -1   0   0   0 ]
     // [-1   3  -1   0   0 ]
     // [ 0  -1   3  -1   0 ]
     // [ 0   0  -1   3  -1 ]
     // [ 0   0   0  -1   3 ]
 	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
 	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
-	const fp_t mat_data[] = { 3, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+	const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
 	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
 	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
 	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
@@ -533,11 +533,11 @@ TestResult test_bicgstab() {
 	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
 	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
 	const fp_t true_solution_array[] = {
-		0.1061041666666666,
-		-0.0486875,
-		0.4038333333333333,
-		0.5911875,
-		0.6527291666666666
+		0.0767788944723618,
+		-0.05988442211055276,
+		0.39956783919597993,
+		0.5895879396984925,
+		0.6521959798994975
 	};
 	Vector guess = Vector_empty(nrows);
 	Vector rhs = Vector_empty(nrows);
