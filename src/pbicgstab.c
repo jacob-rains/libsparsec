@@ -134,45 +134,42 @@ static void PBiCGStab_step(
 	const Vector* residual_0,
 	Vector* search,
 	Vector* work_vector_1,
-	Vector* work_vector_2
+	Vector* work_vector_2,
+	Vector* work_vector_3,
+    Vector* work_vector_4,
+    Vector* work_vector_5,
+    const Preconditioner* precon
 ) {
-
-	//// Ap = A @ p
-    // pt = precon.apply_inverse(p)
-    // Apt = A @ pt
-	matrix->matvec(matrix, search, work_vector_1);
-	//// rdr = r.dot(r0)
-    // rdr = r.dot(r0)
+    // pt -> work_vector_3 = precon.apply_inverse(p)
+    precon->precondition(precon, search, work_vector_3);
+    // Apt -> work_vector_1 = A @ pt
+	matrix->matvec(matrix, work_vector_3, work_vector_1);
+    // rdr -> res_product = r.dot(r0)
 	const fp_t res_product = Vector_dot(residual, residual_0);
-	//// alpha = rdr / dot(Ap, r0)
-    // alpha = rdr / Apt.dot(r0)
+    // alpha -> guess_step = rdr / Apt.dot(r0)
 	const fp_t guess_step = res_product / Vector_dot(work_vector_1, residual_0);
-	//// s = r - alpha * Ap
-    // s = r - alpha * Apt
-    // st = precon.apply_inverse(s)
+    // s -> residual = r - alpha * Apt
 	Vector_axby(1.0, residual, -guess_step, work_vector_1, residual);
-	//// As = A @ s
-    // Ast = A @ st
-	matrix->matvec(matrix, residual, work_vector_2);
-	//// omega = dot(As, s) / dot(As, As)
-    // kit = precon.apply_left_inverse(Ast)
-    // omega = kit.dot(precon.apply_left_inverse(s)) / kit.dot(kit)
-	const fp_t grad_step = Vector_dot(work_vector_2, residual) 
-						 / Vector_dot(work_vector_2, work_vector_2);
-	//// x += alpha * p + omega * s
-    // x += alpha * pt + omega * st
-	for (idx_t i = 0; i < guess->length; i++) {
-		guess->array[i] += 
-			guess_step * search->array[i] + grad_step * residual->array[i];
-	}
-	//// r = s - omega * As
+    // x += alpha * pt
+    Vector_axby(1.0, guess, guess_step, work_vector_3, guess);
+    // precon.apply_left_inverse(s) -> work_vector_4
+    precon->left_precondition(precon, residual, work_vector_4);
+    // st -> work_vector_3 = precon.apply_inverse(s)
+    precon->right_precondition(precon, work_vector_4, work_vector_3);
+    // Ast -> work_vector_2 = A @ st
+	matrix->matvec(matrix, work_vector_3, work_vector_2);
+    // kit -> work_vector_5 = precon.apply_left_inverse(Ast)
+    precon->left_precondition(precon, work_vector_2, work_vector_5);
+    // omega -> grad_step = kit.dot(precon.apply_left_inverse(s)) / kit.dot(kit)
+	const fp_t grad_step = Vector_dot(work_vector_5, work_vector_4) 
+						 / Vector_dot(work_vector_5, work_vector_5);
+    // x += omega * st
+    Vector_axby(1.0, guess, grad_step, work_vector_3, guess);
     // r = s - omega * Ast
 	Vector_axby(1.0, residual, -grad_step, work_vector_2, residual);
-	//// beta = dot(r, r0) * alpha / (rdr * omega)
     // beta = r.dot(r0) * alpha / (rdr * omega)
 	const fp_t search_step = Vector_dot(residual, residual_0) * guess_step 
 						   / (res_product * grad_step);
-	//// p = r + beta * (p - omega * Ap)
     // p = r + beta * (p - omega * Apt)
 	for (idx_t i = 0; i < search->length; i++) {
 		search->array[i] = residual->array[i] + search_step * (
@@ -196,6 +193,9 @@ SolverResult PBiCGStab_solve(
 	Vector search = Vector_empty(rhs->length);
 	Vector work_vector_1 = Vector_empty(rhs->length);
 	Vector work_vector_2 = Vector_empty(rhs->length);
+	Vector work_vector_3 = Vector_empty(rhs->length);
+	Vector work_vector_4 = Vector_empty(rhs->length);
+	Vector work_vector_5 = Vector_empty(rhs->length);
 	compute_residual(matrix, guess, rhs, &residual);
 	Vector_copy_Vector(&residual_0, &residual);
 	Vector_copy_Vector(&search, &residual);
@@ -212,7 +212,11 @@ SolverResult PBiCGStab_solve(
 			&residual_0,
 			&search,
 			&work_vector_1,
-			&work_vector_2
+			&work_vector_2,
+			&work_vector_3,
+			&work_vector_4,
+			&work_vector_5,
+            self->options.preconditioner
 		);
 		result.residual_norm = Vector_norm(&residual);
 		if (result.residual_norm < self->options.rel_tol * Vector_norm(guess)) {
@@ -227,6 +231,9 @@ SolverResult PBiCGStab_solve(
 	Vector_deinit(&search);
 	Vector_deinit(&work_vector_1);
 	Vector_deinit(&work_vector_2);
+	Vector_deinit(&work_vector_3);
+	Vector_deinit(&work_vector_4);
+	Vector_deinit(&work_vector_5);
 
 	return result;
 }
