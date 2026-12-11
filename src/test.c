@@ -247,7 +247,7 @@ TestResult test_jacobi_preconditioner() {
 	// Compute preconditioner from matrix
 	precon.compute_preconditioner(&precon, &sp_mat);
 	// Precondition input vector
-	precon.precondition(&precon, &in_vec);
+	precon.precondition(&precon, &in_vec, &in_vec);
 
 	// Test equality
 	if (!are_close(&in_vec, &true_precon_vec)) return fail_test(__LINE__);
@@ -448,14 +448,14 @@ TestResult test_bicgstab_step() {
 	idx_t nnz = 13;
 
 	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
-    // [ 3  -1   0   0   0 ]
+    // [ 4  -1   0   0   0 ]
     // [-1   3  -1   0   0 ]
     // [ 0  -1   3  -1   0 ]
     // [ 0   0  -1   3  -1 ]
     // [ 0   0   0  -1   3 ]
 	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
 	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
-	const fp_t mat_data[] = { 3, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+	const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
 	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
 	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
 	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
@@ -465,11 +465,11 @@ TestResult test_bicgstab_step() {
 	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
 	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
 	const fp_t true_step_result_array[] = {  // True value after one iteration
-		-0.034239691291272134,
-		-0.2104257066296678,
-		0.44386404839956506,
-		0.6400332083630336,
-		0.7227948000157277
+		0.05825371913243593,
+		-0.1035325226761542,
+		0.43520904384295434,
+		0.6368178526192039,
+		0.7232321715384776
 	};
 	Vector guess = Vector_empty(nrows);
 	Vector rhs = Vector_empty(nrows);
@@ -483,8 +483,8 @@ TestResult test_bicgstab_step() {
 	options.max_iter = 1;
 
 	// Define solver and obtain solver interface
-	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
-	Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
+	PBiCGStab bicgstab_solver = PBiCGStab_init(options);
+	Solver solver_interface = bicgstab_solver.solver(&bicgstab_solver);
 
 	// Run solver for one step
 	solver_interface.solve(
@@ -514,14 +514,14 @@ TestResult test_bicgstab() {
 	idx_t nnz = 13;
 
 	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
-    // [ 3  -1   0   0   0 ]
+    // [ 4  -1   0   0   0 ]
     // [-1   3  -1   0   0 ]
     // [ 0  -1   3  -1   0 ]
     // [ 0   0  -1   3  -1 ]
     // [ 0   0   0  -1   3 ]
 	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
 	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
-	const fp_t mat_data[] = { 3, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+	const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
 	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
 	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
 	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
@@ -531,11 +531,11 @@ TestResult test_bicgstab() {
 	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
 	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
 	const fp_t true_solution_array[] = {
-		0.1061041666666666,
-		-0.0486875,
-		0.4038333333333333,
-		0.5911875,
-		0.6527291666666666
+		0.0767788944723618,
+		-0.05988442211055276,
+		0.39956783919597993,
+		0.5895879396984925,
+		0.6521959798994975
 	};
 	Vector guess = Vector_empty(nrows);
 	Vector rhs = Vector_empty(nrows);
@@ -548,8 +548,8 @@ TestResult test_bicgstab() {
 	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
 
 	// Define solver and obtain solver interface
-	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
-	Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
+	PBiCGStab bicgstab_solver = PBiCGStab_init(options);
+	Solver solver_interface = bicgstab_solver.solver(&bicgstab_solver);
 
 	// Run solver
 	SolverResult result = solver_interface.solve(
@@ -577,6 +577,154 @@ TestResult test_bicgstab() {
 	return PASS;
 }
 
+TestResult test_pbicgstab_step() {
+	printf("test_pbicgstab_step()\n");
+	idx_t nrows = 5;
+	idx_t ncols = nrows;
+	idx_t nnz = 13;
+
+	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+    // [ 4  -1   0   0   0 ]
+    // [-1   3  -1   0   0 ]
+    // [ 0  -1   3  -1   0 ]
+    // [ 0   0  -1   3  -1 ]
+    // [ 0   0   0  -1   3 ]
+	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
+	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
+	const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
+	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+
+	// Initialize vectors
+	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
+	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
+	const fp_t true_step_result_array[] = {  // True value after one iteration
+		-0.05962169700201625,
+		-0.20843119976698982,
+		0.4417607064663456,
+		0.652990459803876,
+		0.716384887192933
+	};
+	Vector guess = Vector_empty(nrows);
+	Vector rhs = Vector_empty(nrows);
+	Vector true_step_result = Vector_empty(nrows);
+	Vector_copy_array(&guess, init_guess_array, ncols);
+	Vector_copy_array(&true_step_result, true_step_result_array, ncols);
+	Vector_copy_array(&rhs, rhs_array, nrows);
+
+	JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
+	Preconditioner precon_interface = jacobi_precon.preconditioner(&jacobi_precon);
+	precon_interface.compute_preconditioner(&precon_interface, &sp_mat);
+
+	// Define PBiCGStab options
+	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
+	options.max_iter = 1;
+	options.preconditioner = &precon_interface;
+
+	// Define solver and obtain solver interface
+	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
+	Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
+
+	// Run solver for one step
+	solver_interface.solve(
+		&solver_interface,
+		&sp_mat,
+		&rhs,
+		&guess
+	);
+
+	// Test closeness
+	if (!are_close(&guess, &true_step_result)) return fail_test(__LINE__);
+
+	// Free memory
+	Vector_deinit(&guess);
+	Vector_deinit(&rhs);
+	Vector_deinit(&true_step_result);
+	COOMatrix_free(&mat);
+	JacobiPreconditioner_free(&jacobi_precon);
+
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+	return PASS;
+}
+
+TestResult test_pbicgstab() {
+	printf("test_pbicgstab()\n");
+	idx_t nrows = 5;
+	idx_t ncols = nrows;
+	idx_t nnz = 13;
+
+	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+    // [ 4  -1   0   0   0 ]
+    // [-1   3  -1   0   0 ]
+    // [ 0  -1   3  -1   0 ]
+    // [ 0   0  -1   3  -1 ]
+    // [ 0   0   0  -1   3 ]
+	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
+	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
+	const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
+	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+
+	// Initialize vectors
+	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
+	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
+	const fp_t true_solution_array[] = {
+		0.0767788944723618,
+		-0.05988442211055276,
+		0.39956783919597993,
+		0.5895879396984925,
+		0.6521959798994975
+	};
+	Vector guess = Vector_empty(nrows);
+	Vector rhs = Vector_empty(nrows);
+	Vector true_solution = Vector_empty(nrows);
+	Vector_copy_array(&guess, init_guess_array, ncols);
+	Vector_copy_array(&rhs, rhs_array, nrows);
+	Vector_copy_array(&true_solution, true_solution_array, ncols);
+
+	JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
+	Preconditioner precon_interface = jacobi_precon.preconditioner(&jacobi_precon);
+	precon_interface.compute_preconditioner(&precon_interface, &sp_mat);
+
+	// Define PBiCGStab options
+	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
+	options.preconditioner = &precon_interface;
+
+	// Define solver and obtain solver interface
+	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
+	Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
+
+	// Run solver
+	SolverResult result = solver_interface.solve(
+		&solver_interface,
+		&sp_mat,
+		&rhs,
+		&guess
+	);
+
+	// Test convergence
+	if (!result.converged) return fail_test(__LINE__);
+	if (!are_close(&true_solution, &guess)) return fail_test(__LINE__);
+	if (result.residual_norm > options.rel_tol * Vector_norm(&guess)) 
+		return fail_test(__LINE__ - 1);
+	printf(ANSI_COLOR_GREEN "Converged in %zu iterations.\n" ANSI_COLOR_RESET,
+		result.iterations);
+
+	// Free memory
+	Vector_deinit(&guess);
+	Vector_deinit(&rhs);
+	Vector_deinit(&true_solution);
+	COOMatrix_free(&mat);
+	JacobiPreconditioner_free(&jacobi_precon);
+
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+	return PASS;
+}
+
 int main() {
 	test_fn tests[] = {
 		// test_vector_print,
@@ -592,6 +740,8 @@ int main() {
 		test_csrmatrix_matvecs,
 		test_bicgstab_step,
 		test_bicgstab,
+		test_pbicgstab_step,
+		test_pbicgstab,
 	};
 	
 	size_t num_errors = 0;
