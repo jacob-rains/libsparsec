@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 LIBNAME := sparsec
+TEST_SRC := test.c
 
 # Compiler definitions
 CC := gcc
@@ -39,7 +40,7 @@ OBJ_DIR := obj
 BIN_DIR := bin
 
 # File globs
-SRCS := $(filter-out $(SRC_DIR)/test.c,$(wildcard $(SRC_DIR)/*$(SRC_EXT)))
+SRCS := $(filter-out $(SRC_DIR)/$(TEST_SRC),$(wildcard $(SRC_DIR)/*$(SRC_EXT)))
 INCS := $(wildcard $(INC_DIR)/*$(INC_EXT))
 OBJS := $(SRCS:$(SRC_DIR)/%$(SRC_EXT)=$(OBJ_DIR)/%$(OBJ_EXT))
 
