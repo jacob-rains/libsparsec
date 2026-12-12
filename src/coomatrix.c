@@ -26,36 +26,36 @@ COOMatrix COOMatrix_init(
     const idx_t nnz
 ) {
     COOMatrix result = {
-        .sparse_matrix = COOMatrix_sparse_matrix,
+        .nonzeros = nnz,
+        .nrows = nrows,
+        .ncols = ncols,
+
+        .row_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
+        .col_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
+        .data = (fp_t*) malloc(sizeof(fp_t) * nnz),
+
+        .sparse_matrix = COOMatrix_sparse_matrix
     };
-
-    result.nrows = nrows;
-    result.ncols = ncols;
-    result.nonzeros = nnz;
-
-    result.row_idx = (idx_t*) calloc(nnz, sizeof(idx_t));
-    result.col_idx = (idx_t*) calloc(nnz, sizeof(idx_t));
-    result.data = (fp_t*) malloc(sizeof(fp_t) * nnz);
 
     return result;
 }
 
-void COOMatrix_free(COOMatrix* mat) {
-    if (mat->row_idx != NULL) {
-        free(mat->row_idx);
-        mat->row_idx = NULL;
+void COOMatrix_free(COOMatrix* self) {
+    if (self->row_idx != NULL) {
+        free(self->row_idx);
+        self->row_idx = NULL;
     }
-    if (mat->col_idx != NULL) {
-        free(mat->col_idx);
-        mat->col_idx = NULL;
+    if (self->col_idx != NULL) {
+        free(self->col_idx);
+        self->col_idx = NULL;
     }
-    if (mat->data != NULL) {
-        free(mat->data);
-        mat->data = NULL;
+    if (self->data != NULL) {
+        free(self->data);
+        self->data = NULL;
     }
-    mat->nrows = 0;
-    mat->ncols = 0;
-    mat->nonzeros = 0;
+    self->nrows = 0;
+    self->ncols = 0;
+    self->nonzeros = 0;
 }
 
 idx_t COOMatrix_nrows(const void* ptr) {
@@ -114,10 +114,10 @@ MatvecError COOMatrix_transpose_matvec(
     return NO_ERROR;
 }
 
-SparseMatrix COOMatrix_sparse_matrix(const void* ptr) {
+SparseMatrix COOMatrix_sparse_matrix(const COOMatrix* self) {
     SparseMatrix result = INIT_SPARSEMATRIX_INTERFACE;
     SparseMatrixVTable result_vtable = {
-        .impl_ptr = ptr,
+        .impl_ptr = self,
         .nrows_impl = COOMatrix_nrows,
         .ncols_impl = COOMatrix_ncols,
         .nnz_impl = COOMatrix_nnz,
