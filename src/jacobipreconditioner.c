@@ -17,12 +17,13 @@
 #include "preconditioners.h"
 #include <stdlib.h>
 
-JacobiPreconditioner JacobiPreconditioner_init(const SparseMatrix* matrix) {
+JacobiPreconditioner JacobiPreconditioner_init(const SparseMatrix* mat) {
     JacobiPreconditioner result = {
-        .preconditioner = JacobiPreconditioner_preconditioner,
+        .size = mat->nrows(mat),
+        .diag = (fp_t*) malloc(mat->nrows(mat) * sizeof(fp_t)),
+
+        .preconditioner = JacobiPreconditioner_preconditioner
     };
-    result.size = matrix->nrows(matrix);
-    result.diag = (fp_t*) malloc(matrix->nrows(matrix) * sizeof(fp_t));
 
     return result;
 }
@@ -34,31 +35,31 @@ void JacobiPreconditioner_free(JacobiPreconditioner* precon) {
     }
 }
 
-void Jacobi_compute_preconditioner(void* ptr, const SparseMatrix* matrix) {
+void Jacobi_compute_preconditioner(void* ptr, const SparseMatrix* mat) {
     JacobiPreconditioner* self = (JacobiPreconditioner*) ptr;
     for (idx_t i = 0; i < self->size; i++) {
-        const fp_t diag_val = matrix->get(matrix, i, i);
+        const fp_t diag_val = mat->get(mat, i, i);
         if (diag_val != 0) self->diag[i] = 1. / diag_val;
         else self->diag[i] = 0;
     }
 }
 
-void Jacobi_left_precondition(const void* ptr, const Vector* vector, Vector* out) {
+void Jacobi_left_precondition(const void* ptr, const Vector* in, Vector* out) {
     const JacobiPreconditioner* self = (JacobiPreconditioner*) ptr;
-    for (idx_t i = 0; i < self->size; i++) out->array[i] = vector->array[i] * self->diag[i];
+    for (idx_t i = 0; i < self->size; i++) out->array[i] = in->array[i] * self->diag[i];
 }
 
-void Jacobi_right_precondition(const void* ptr, const Vector* vector, Vector* out) {
+void Jacobi_right_precondition(const void* ptr, const Vector* in, Vector* out) {
     (void)ptr; // Prevent unused parameter warning
     // Do nothing since Jacobi isn't a split preconditioner
-    Vector_copy_Vector(out, vector);
+    Vector_copy_Vector(out, in);
 }
 
-Preconditioner JacobiPreconditioner_preconditioner(void* ptr) {
+Preconditioner JacobiPreconditioner_preconditioner(JacobiPreconditioner* self) {
     Preconditioner result = INIT_PRECONDITIONER_INTERFACE;
 
     PreconditionerVTable result_vtable = {
-        .impl_ptr = ptr,
+        .impl_ptr = self,
         .compute_preconditioner_impl = Jacobi_compute_preconditioner,
         .left_precondition_impl = Jacobi_left_precondition,
         .right_precondition_impl = Jacobi_right_precondition,

@@ -27,34 +27,33 @@ typedef struct {
     void(*right_precondition_impl)(const void*, const Vector*, Vector*);
 } PreconditionerVTable;
 
-typedef struct {
+struct PreconditionerStruct;
+typedef struct PreconditionerStruct Preconditioner;
+
+struct PreconditionerStruct {
     PreconditionerVTable vtable;
 
-    void(*compute_preconditioner)(void*, const SparseMatrix*);
-    void(*precondition)(const void*, const Vector*, Vector*);
-    void(*left_precondition)(const void*, const Vector*, Vector*);
-    void(*right_precondition)(const void*, const Vector*, Vector*);
-} Preconditioner;
+    void(*compute_preconditioner)(Preconditioner* self, const SparseMatrix* mat);
+    void(*precondition)(const Preconditioner* self, const Vector* in, Vector* out);
+    void(*left_precondition)(const Preconditioner* self, const Vector* in, Vector* out);
+    void(*right_precondition)(const Preconditioner* self, const Vector* in, Vector* out);
+};
 
-static inline void Preconditioner_compute_preconditioner(void* ptr, const SparseMatrix* mat) {
-    Preconditioner* self = (Preconditioner*) ptr;
+static inline void Preconditioner_compute_preconditioner(Preconditioner* self, const SparseMatrix* mat) {
     self->vtable.compute_preconditioner_impl(self->vtable.impl_ptr, mat);
 }
 
-static inline void Preconditioner_left_precondition(const void* ptr, const Vector* vec, Vector* out) {
-    const Preconditioner* self = (Preconditioner*) ptr;
-    self->vtable.left_precondition_impl(self->vtable.impl_ptr, vec, out);
+static inline void Preconditioner_left_precondition(const Preconditioner* self, const Vector* in, Vector* out) {
+    self->vtable.left_precondition_impl(self->vtable.impl_ptr, in, out);
 }
 
-static inline void Preconditioner_right_precondition(const void* ptr, const Vector* vec, Vector* out) {
-    const Preconditioner* self = (Preconditioner*) ptr;
-    self->vtable.right_precondition_impl(self->vtable.impl_ptr, vec, out);
+static inline void Preconditioner_right_precondition(const Preconditioner* self, const Vector* in, Vector* out) {
+    self->vtable.right_precondition_impl(self->vtable.impl_ptr, in, out);
 }
 
 // Applies left then right preconditioner
-static inline void Preconditioner_precondition(const void* ptr, const Vector* vec, Vector* out) {
-    const Preconditioner* self = (Preconditioner*) ptr;
-    self->vtable.left_precondition_impl(self->vtable.impl_ptr, vec, out);
+static inline void Preconditioner_precondition(const Preconditioner* self, const Vector* in, Vector* out) {
+    self->vtable.left_precondition_impl(self->vtable.impl_ptr, in, out);
     // NOTE: This assumes out[i] is only overwritten when it is no longer needed.
     // This assumption may not always hold
     self->vtable.right_precondition_impl(self->vtable.impl_ptr, out, out);
@@ -67,16 +66,19 @@ static inline void Preconditioner_precondition(const void* ptr, const Vector* ve
     .right_precondition = Preconditioner_right_precondition, \
 }
 
-typedef struct {
+struct JacobiPreconditionerStruct;
+typedef struct JacobiPreconditionerStruct JacobiPreconditioner;
+
+struct JacobiPreconditionerStruct {
     idx_t size;
     fp_t* diag;
 
-    Preconditioner(*preconditioner)(void*);
-} JacobiPreconditioner;
+    Preconditioner(*preconditioner)(JacobiPreconditioner* self);
+};
 
-extern JacobiPreconditioner JacobiPreconditioner_init(const SparseMatrix*);
-extern void JacobiPreconditioner_free(JacobiPreconditioner*);
+extern JacobiPreconditioner JacobiPreconditioner_init(const SparseMatrix* mat);
+extern void JacobiPreconditioner_free(JacobiPreconditioner* precon);
 
-extern Preconditioner JacobiPreconditioner_preconditioner(void*);
+extern Preconditioner JacobiPreconditioner_preconditioner(JacobiPreconditioner* self);
 
 #endif // PRECONDITIONERS_H_
