@@ -32,14 +32,16 @@ typedef struct {
     SolverResult(*solve_impl)(void*, const SparseMatrix*, const Vector*, Vector*);
 } SolverVTable;
 
-typedef struct {
+struct SolverStruct;
+typedef struct SolverStruct Solver;
+
+struct SolverStruct {
     SolverVTable vtable;
 
-    SolverResult(*solve)(void*, const SparseMatrix*, const Vector*, Vector*);
-} Solver;
+    SolverResult(*solve)(Solver* self, const SparseMatrix* mat, const Vector* rhs, Vector* soln);
+};
 
-static inline SolverResult Solver_solve(void* ptr, const SparseMatrix* mat, const Vector* rhs, Vector* soln) {
-    Solver* self = (Solver*) ptr;
+static inline SolverResult Solver_solve(Solver* self, const SparseMatrix* mat, const Vector* rhs, Vector* soln) {
     return self->vtable.solve_impl(self->vtable.impl_ptr, mat, rhs, soln);
 }
 
@@ -61,14 +63,17 @@ typedef struct {
     .preconditioner = NULL, \
 }
 
-typedef struct {
+struct PBiCGStabStruct;
+typedef struct PBiCGStabStruct PBiCGStab;
+
+struct PBiCGStabStruct {
     PBiCGStabOptions options;
 
-    Solver(*solver)(void*);
-} PBiCGStab;
+    Solver(*solver)(PBiCGStab* self);
+};
 
-extern PBiCGStab PBiCGStab_init(const PBiCGStabOptions);
+extern PBiCGStab PBiCGStab_init(const PBiCGStabOptions options);
 
-extern Solver PBiCGStab_solver(void*);
+extern Solver PBiCGStab_solver(PBiCGStab* self);
 
 #endif // SOLVERS_H_

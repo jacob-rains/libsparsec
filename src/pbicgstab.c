@@ -80,12 +80,11 @@ static void BiCGStab_step(
 }
 
 SolverResult BiCGStab_solve(
-    void* ptr,
+    const PBiCGStab* self,
     const SparseMatrix* matrix,
     const Vector* rhs,
     Vector* guess
 ) {
-    const PBiCGStab* self = (PBiCGStab*) ptr;
     // Initialize vectors
     Vector residual = Vector_empty(rhs->length);
     Vector residual_0 = Vector_empty(rhs->length);
@@ -186,7 +185,7 @@ SolverResult PBiCGStab_solve(
 ) {
     const PBiCGStab* self = (PBiCGStab*) ptr;
     // If no preconditioner is specified, just do regular BiCGStab
-    if (self->options.preconditioner == NULL) return BiCGStab_solve(ptr, matrix, rhs, guess);
+    if (self->options.preconditioner == NULL) return BiCGStab_solve(self, matrix, rhs, guess);
     // Initialize vectors
     Vector residual = Vector_empty(rhs->length);
     Vector residual_0 = Vector_empty(rhs->length);
@@ -238,10 +237,10 @@ SolverResult PBiCGStab_solve(
     return result;
 }
 
-Solver PBiCGStab_solver(void* ptr) {
+Solver PBiCGStab_solver(PBiCGStab* self) {
     Solver result = INIT_SOLVER_INTERFACE;
     SolverVTable result_vtable = {
-        .impl_ptr = ptr,
+        .impl_ptr = self,
         .solve_impl = PBiCGStab_solve,
     };
     result.vtable = result_vtable;
