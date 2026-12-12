@@ -63,43 +63,41 @@ typedef struct {
     MatvecError(*transpose_matvec_impl)(const void*, const Vector*, Vector*);
 } SparseMatrixVTable;
 
-typedef struct {
+struct SparseMatrixStruct;
+typedef struct SparseMatrixStruct SparseMatrix;
+
+struct SparseMatrixStruct {
     SparseMatrixVTable vtable;
 
-    idx_t(*nrows)(const void*);
-    idx_t(*ncols)(const void*);
-    idx_t(*nnz)(const void*);
-    fp_t(*get)(const void*, const idx_t, const idx_t);
-    MatvecError(*matvec)(const void*, const Vector*, Vector*);
-    MatvecError(*transpose_matvec)(const void*, const Vector*, Vector*);
-} SparseMatrix;
+    idx_t(*nrows)(const SparseMatrix* self);
+    idx_t(*ncols)(const SparseMatrix* self);
+    idx_t(*nnz)(const SparseMatrix* self);
+    fp_t(*get)(const SparseMatrix* self, const idx_t row, const idx_t col);
+    MatvecError(*matvec)(const SparseMatrix* self, const Vector* in, Vector* out);
+    MatvecError(*transpose_matvec)(const SparseMatrix* self, const Vector* in, Vector* out);
+};
 
-static inline idx_t SparseMatrix_nrows(const void* ptr) {
-    const SparseMatrix* self = (SparseMatrix*) ptr;
+static inline idx_t SparseMatrix_nrows(const SparseMatrix* self) {
     return self->vtable.nrows_impl(self->vtable.impl_ptr);
 }
 
-static inline idx_t SparseMatrix_ncols(const void* ptr) {
-    const SparseMatrix* self = (SparseMatrix*) ptr;
+static inline idx_t SparseMatrix_ncols(const SparseMatrix* self) {
     return self->vtable.ncols_impl(self->vtable.impl_ptr);
 }
 
-static inline idx_t SparseMatrix_nnz(const void* ptr) {
-    const SparseMatrix* self = (SparseMatrix*) ptr;
+static inline idx_t SparseMatrix_nnz(const SparseMatrix* self) {
     return self->vtable.nnz_impl(self->vtable.impl_ptr);
 }
 
-static inline fp_t SparseMatrix_get(const void* ptr, const idx_t row, const idx_t col) {
-    const SparseMatrix* self = (SparseMatrix*) ptr;
+static inline fp_t SparseMatrix_get(const SparseMatrix* self, const idx_t row, const idx_t col) {
     return self->vtable.get_impl(self->vtable.impl_ptr, row, col);
 }
 
 static inline MatvecError SparseMatrix_matvec(
-    const void* ptr,
+    const SparseMatrix* self,
     const Vector* in_vec_ptr,
     Vector* out_vec_ptr
 ) {
-    const SparseMatrix* self = (SparseMatrix*) ptr;
     return self->vtable.matvec_impl(
         self->vtable.impl_ptr,
         in_vec_ptr,
@@ -108,11 +106,10 @@ static inline MatvecError SparseMatrix_matvec(
 }
 
 static inline MatvecError SparseMatrix_transpose_matvec(
-    const void* ptr,
+    const SparseMatrix* self,
     const Vector* in_vec_ptr,
     Vector* out_vec_ptr
 ) {
-    const SparseMatrix* self = (SparseMatrix*) ptr;
     return self->vtable.transpose_matvec_impl(
         self->vtable.impl_ptr,
         in_vec_ptr,
