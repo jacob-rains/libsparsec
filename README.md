@@ -6,12 +6,26 @@ A small sparse matrix solver library written in C.
     - Currently implemented matrix representations:
         - Sparse COOrdinate (COOMatrix)
         - Compressed Sparse Row (CSRMatrix)
+    - Planned representations:
+        - Compressed Sparse Column (CSCMatrix)
+        - Matrix Diagonal (DIAGMatrix)
+        - Ellpack-Itpack (EIMatrix)
 - Modular solver interface for symmetric and asymmetric matrices
     - Currently implemented solvers:
         - Preconditioned Biconjugate Gradient Stabilized (PBiCGStab)
+    - Planned solvers:
+        - Preconditioned Conjugate Gradient (PCG)
+        - Preconditioned Biconjugate Gradient (PBiCG)
+        - Generalized Minimum Residual Method (GMRES)
+        - Arnoldi Eigenvalue solver
 - Modular preconditioner interface
     - Currently implemented preconditioners:
         - Jacobi Preconditioner
+    - Planned preconditioners:
+        - Gauss-Seidel Preconditioner
+        - Incomplute LU Factorization (ILU) Preconditioner
+            - ILU(0) & ILU(p)
+        - Diagonal ILU Preconditioenr (DILU)
 
 ## Dependencies
 libsparsec has no external dependencies beyond libc.
