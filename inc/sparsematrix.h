@@ -146,7 +146,10 @@ extern void COOMatrix_free(COOMatrix* self);
 
 extern SparseMatrix COOMatrix_sparse_matrix(const COOMatrix* self);
 
-typedef struct {
+struct CSRMatrixStruct;
+typedef struct CSRMatrixStruct CSRMatrix;
+
+struct CSRMatrixStruct {
     idx_t nonzeros;
     idx_t nrows;
     idx_t ncols;
@@ -155,12 +158,12 @@ typedef struct {
     idx_t* col_idx;
     fp_t* data;
 
-    SparseMatrix(*sparse_matrix)(const void*);
-} CSRMatrix;
+    SparseMatrix(*sparse_matrix)(const CSRMatrix* self);
+};
 
-extern CSRMatrix CSRMatrix_init(const idx_t, const idx_t, const idx_t);
-extern void CSRMatrix_free(CSRMatrix*);
+extern CSRMatrix CSRMatrix_init(const idx_t nrows, const idx_t ncols, const idx_t nnz);
+extern void CSRMatrix_free(CSRMatrix* mat);
 
-extern SparseMatrix CSRMatrix_sparse_matrix(const void*);
+extern SparseMatrix CSRMatrix_sparse_matrix(const CSRMatrix* self);
 
 #endif // SPARSE_MATRIX_H_

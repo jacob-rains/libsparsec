@@ -26,16 +26,16 @@ CSRMatrix CSRMatrix_init(
     const idx_t nnz
 ) {
     CSRMatrix result = {
-        .sparse_matrix = CSRMatrix_sparse_matrix,
+        .nonzeros = nnz,
+        .nrows = nrows,
+        .ncols = ncols,
+
+        .row_ptrs = (idx_t*) calloc(nrows + 1, sizeof(idx_t)),
+        .col_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
+        .data = (fp_t*) malloc(sizeof(fp_t) * nnz),
+
+        .sparse_matrix = CSRMatrix_sparse_matrix
     };
-
-    result.nrows = nrows;
-    result.ncols = ncols;
-    result.nonzeros = nnz;
-
-    result.row_ptrs = (idx_t*) calloc(nrows + 1, sizeof(idx_t));
-    result.col_idx = (idx_t*) calloc(nnz, sizeof(idx_t));
-    result.data = (fp_t*) malloc(sizeof(fp_t) * nnz);
 
     return result;
 }
@@ -133,10 +133,10 @@ MatvecError CSRMatrix_transpose_matvec(
     return NO_ERROR;
 }
 
-SparseMatrix CSRMatrix_sparse_matrix(const void* ptr) {
+SparseMatrix CSRMatrix_sparse_matrix(const CSRMatrix* self) {
     SparseMatrix result = INIT_SPARSEMATRIX_INTERFACE;
     SparseMatrixVTable result_vtable = {
-        .impl_ptr = ptr,
+        .impl_ptr = self,
         .nrows_impl = CSRMatrix_nrows,
         .ncols_impl = CSRMatrix_ncols,
         .nnz_impl = CSRMatrix_nnz,
