@@ -40,22 +40,22 @@ COOMatrix COOMatrix_init(
     return result;
 }
 
-void COOMatrix_free(COOMatrix* self) {
-    if (self->row_idx != NULL) {
-        free(self->row_idx);
-        self->row_idx = NULL;
+void COOMatrix_free(COOMatrix* mat) {
+    if (mat->row_idx != NULL) {
+        free(mat->row_idx);
+        mat->row_idx = NULL;
     }
-    if (self->col_idx != NULL) {
-        free(self->col_idx);
-        self->col_idx = NULL;
+    if (mat->col_idx != NULL) {
+        free(mat->col_idx);
+        mat->col_idx = NULL;
     }
-    if (self->data != NULL) {
-        free(self->data);
-        self->data = NULL;
+    if (mat->data != NULL) {
+        free(mat->data);
+        mat->data = NULL;
     }
-    self->nrows = 0;
-    self->ncols = 0;
-    self->nonzeros = 0;
+    mat->nrows = 0;
+    mat->ncols = 0;
+    mat->nonzeros = 0;
 }
 
 idx_t COOMatrix_nrows(const void* ptr) {
