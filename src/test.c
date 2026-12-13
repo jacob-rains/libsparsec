@@ -446,6 +446,63 @@ TestResult test_csrmatrix_matvecs() {
     return PASS;
 }
 
+TestResult test_cscmatrix_matvecs() {
+    printf("test_cscmatrix_matvecs()\n");
+    idx_t nrows = 8;
+    idx_t ncols = 6;
+    idx_t nnz = 7;
+
+    CSCMatrix mat = CSCMatrix_init(nrows, ncols, nnz);
+    // [1   |  3     ]
+    // [  2 |        ]
+    // [----+--------] // Intentional blank line
+    // [    | -1     ]
+    // [    |    3   ]
+    // [    |    9  3]
+    // [----+--------] // Intentional blank bottom lines
+    // [----+--------]
+    //      ^ Intentional blank column
+    const idx_t mat_rows[] = { 0, 1, 0, 3, 4, 5, 5 };
+    const idx_t mat_cols[] = { 0, 1, 2, 2, 4, 6, 7 };
+    const fp_t mat_data[] = { 1, 2, 3, -1, 3, 9, 3 };
+    memcpy(mat.col_ptrs, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.row_idx, &mat_rows, (ncols + 1) * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+
+    Vector in_vector = Vector_empty(ncols);
+    Vector in_vector_transpose = Vector_empty(nrows);
+    Vector out_vector = Vector_empty(nrows);
+    Vector out_vector_transpose = Vector_empty(ncols);
+    Vector out_vector_true = Vector_empty(nrows);
+    Vector out_vector_transpose_true = Vector_empty(ncols);
+    const fp_t in_data[] = { 1, -1, 5, -2, 3, 2 };
+    const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
+    const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
+    const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
+    Vector_copy_array(&in_vector, in_data, ncols);
+    Vector_copy_array(&in_vector_transpose, in_data_transpose, nrows);
+    Vector_copy_array(&out_vector_true, out_data_true, nrows);
+    Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ncols);
+
+    if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
+    if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
+    if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
+    if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
+
+    Vector_deinit(&in_vector);
+    Vector_deinit(&out_vector);
+    Vector_deinit(&out_vector_true);
+    Vector_deinit(&out_vector_transpose_true);
+    Vector_deinit(&in_vector_transpose);
+    Vector_deinit(&out_vector_transpose);
+    CSCMatrix_free(&mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
+
 TestResult test_coomatrix_interface() {
     printf("test_coomatrix_interface()\n");
     idx_t nrows = 5;
@@ -1231,6 +1288,7 @@ int main() {
         test_coomatrix_interface,
         test_coomatrix_matvecs,
         test_csrmatrix_matvecs,
+        test_cscmatrix_matvecs,
         test_cg_step,
         test_cg,
         test_pcg_step,
