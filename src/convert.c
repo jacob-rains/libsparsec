@@ -7,8 +7,8 @@ COOMatrix CSR_to_COO(const CSRMatrix* mat) {
     for (idx_t row_i = 0; row_i < mat->nrows; row_i++) {
         for (idx_t col_j = mat->row_ptrs[row_i]; col_j < mat->row_ptrs[row_i + 1]; col_j++) {
             result.row_idx[index] = row_i;
-            result.col_idx[index] = col_j;
-            result.data[index] = mat->data[mat->col_idx[col_j]];
+            result.col_idx[index] = mat->col_idx[col_j];
+            result.data[index] = mat->data[index];
             index++;
         }
     }

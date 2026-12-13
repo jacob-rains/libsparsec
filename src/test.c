@@ -20,6 +20,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 
 #define CLOSE_TOL 1e-10
 #define ANSI_COLOR_RED "\x1b[31m"
@@ -36,6 +37,30 @@ fp_t error_norm(const Vector* v_1, const Vector* v_2) {
                      * (v_1->array[v_i] - v_2->array[v_i]));
     }
     return result;
+}
+
+void print_idx_t_array(const idx_t* array, const size_t size) {
+    printf("< ");
+    if (size == 0) {
+        printf(">\n");
+        return;
+    }
+    for (size_t i = 0; i < size - 1; i++) {
+        printf("%zu, ", array[i]);
+    }
+    printf("%zu >\n", array[size - 1]);
+}
+
+void print_fp_t_array(const fp_t* array, const size_t size) {
+    printf("< ");
+    if (size == 0) {
+        printf(">\n");
+        return;
+    }
+    for (size_t i = 0; i < size - 1; i++) {
+        printf("%.15f, ", array[i]);
+    }
+    printf("%.15f >\n", array[size - 1]);
 }
 
 bool is_close(const fp_t num_1, const fp_t num_2) {
@@ -268,6 +293,45 @@ TestResult test_cscmatrix_get() {
     if (sp_mat.get(&sp_mat, 6, 7) != 0) return fail_test(__LINE__);
 
     CSCMatrix_free(&mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
+TestResult test_csr_to_coo() {
+    printf("test_csr_to_coo()\n");
+    idx_t nrows = 8;
+    idx_t ncols = 6;
+    idx_t nnz = 7;
+
+    CSRMatrix csr_mat = CSRMatrix_init(nrows, ncols, nnz);
+    //      0  1  2  3  4  5
+    // 0: [ 1     |  3      ]
+    // 1: [    2  |         ]
+    // 2: [-------+---------] // Intentional blank line
+    // 3: [       | -1      ]
+    // 4: [       |     3   ]
+    // 5: [       |     9  3]
+    // 6: [-------+---------] // Intentional blank bottom lines
+    // 7: [-------+---------]
+    //            ^ Intentional blank column
+    const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
+    const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
+    const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+    CSRMatrix_set_row_ptrs(&csr_mat, mat_rows, nrows + 1);
+    CSRMatrix_set_col_idx(&csr_mat, mat_cols, nnz);
+    CSRMatrix_set_data(&csr_mat, mat_data, nnz);
+    COOMatrix coo_mat = CSR_to_COO(&csr_mat);
+    CSRMatrix_free(&csr_mat);
+
+    const idx_t true_coo_rows[] = { 0, 0, 1, 3, 4, 5, 5 };
+    const idx_t true_coo_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
+    const fp_t true_coo_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+
+    if (memcmp(coo_mat.row_idx, true_coo_rows, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(coo_mat.col_idx, true_coo_cols, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(coo_mat.data, true_coo_data, nnz * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+    COOMatrix_free(&coo_mat);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
     return PASS;
@@ -1284,6 +1348,7 @@ int main() {
         test_csrmatrix_get,
         test_cscmatrix_get,
         test_coomatrix_get,
+        test_csr_to_coo,
         test_jacobi_preconditioner,
         test_coomatrix_meta,
         test_coomatrix_interface,
