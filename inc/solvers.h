@@ -54,6 +54,60 @@ typedef struct {
     fp_t rel_tol;
     size_t max_iter;
     Preconditioner* preconditioner;
+} PCGOptions;
+
+#define PCG_OPTIONS_DEFAULT { \
+    .abs_tol = 1e-10, \
+    .rel_tol = 1e-5, \
+    .max_iter = 100, \
+    .preconditioner = NULL, \
+}
+
+struct PCGStruct;
+typedef struct PCGStruct PCG;
+
+struct PCGStruct {
+    PCGOptions options;
+
+    Solver(*solver)(PCG* self);
+};
+
+extern PCG PCG_init(const PCGOptions options);
+
+extern Solver PCG_solver(PCG* self);
+
+typedef struct {
+    fp_t abs_tol;
+    fp_t rel_tol;
+    size_t max_iter;
+    Preconditioner* preconditioner;
+} PBiCGOptions;
+
+#define PBICG_OPTIONS_DEFAULT { \
+    .abs_tol = 1e-10, \
+    .rel_tol = 1e-5, \
+    .max_iter = 100, \
+    .preconditioner = NULL, \
+}
+
+struct PBiCGStruct;
+typedef struct PBiCGStruct PBiCG;
+
+struct PBiCGStruct {
+    PBiCGOptions options;
+
+    Solver(*solver)(PBiCG* self);
+};
+
+extern PBiCG PBiCG_init(const PBiCGOptions options);
+
+extern Solver PBiCG_solver(PBiCG* self);
+
+typedef struct {
+    fp_t abs_tol;
+    fp_t rel_tol;
+    size_t max_iter;
+    Preconditioner* preconditioner;
 } PBiCGStabOptions;
 
 #define PBICGSTAB_OPTIONS_DEFAULT { \
