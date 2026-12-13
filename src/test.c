@@ -15,7 +15,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #include "sparsec.h"
-#include "sparsematrix.h"
 
 #include <stdio.h>
 #include <stdbool.h>
