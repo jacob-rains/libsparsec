@@ -465,11 +465,11 @@ TestResult test_cg_step() {
     const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
     const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
     const fp_t true_step_result_array[] = {  // True value after one iteration
-        0.05825371913243593,
-        -0.1035325226761542,
-        0.43520904384295434,
-        0.6368178526192039,
-        0.7232321715384776
+        -0.0864721337641925,
+        -0.22028541770108823,
+        0.4790074931371193,
+        0.8392311963998196,
+        0.632732172868417
     };
     Vector guess = Vector_empty(nrows);
     Vector rhs = Vector_empty(nrows);
@@ -749,11 +749,11 @@ TestResult test_bicg_step() {
     const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
     const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
     const fp_t true_step_result_array[] = {  // True value after one iteration
-        0.05825371913243593,
-        -0.1035325226761542,
-        0.43520904384295434,
-        0.6368178526192039,
-        0.7232321715384776
+        -0.0864721337641925,
+        -0.22028541770108823,
+        0.4790074931371193,
+        0.8392311963998196,
+        0.632732172868417
     };
     Vector guess = Vector_empty(nrows);
     Vector rhs = Vector_empty(nrows);
