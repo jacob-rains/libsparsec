@@ -38,6 +38,7 @@ static void compute_residual(
     }
 }
 
+// TODO: Implement
 static void BiCG_step(
     const SparseMatrix* matrix,
     Vector* guess,
@@ -78,6 +79,7 @@ static void BiCG_step(
     }
 }
 
+// TODO: Implement
 SolverResult BiCG_solve(
     const PBiCG* self,
     const SparseMatrix* matrix,
@@ -125,6 +127,7 @@ SolverResult BiCG_solve(
     return result;
 }
 
+// TODO: Implement
 static void PBiCG_step(
     const SparseMatrix* matrix,
     Vector* guess,
@@ -176,6 +179,7 @@ static void PBiCG_step(
     }
 }
 
+// TODO: Implement
 SolverResult PBiCG_solve(
     void* ptr,
     const SparseMatrix* matrix,

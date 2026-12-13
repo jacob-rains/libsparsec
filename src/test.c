@@ -600,6 +600,7 @@ TestResult test_pcg_step() {
     // Initialize vectors
     const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
     const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
+    // TODO: Replace with actual result
     const fp_t true_step_result_array[] = {  // True value after one iteration
         -0.05962169700201625,
         -0.20843119976698982,
@@ -884,6 +885,7 @@ TestResult test_pbicg_step() {
     // Initialize vectors
     const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
     const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
+    // TODO: Replace with actual result
     const fp_t true_step_result_array[] = {  // True value after one iteration
         -0.05962169700201625,
         -0.20843119976698982,

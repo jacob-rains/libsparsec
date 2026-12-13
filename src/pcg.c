@@ -38,6 +38,7 @@ static void compute_residual(
     }
 }
 
+// TODO: Implement
 static void CG_step(
     const SparseMatrix* matrix,
     Vector* guess,
@@ -78,6 +79,7 @@ static void CG_step(
     }
 }
 
+// TODO: Implement
 SolverResult CG_solve(
     const PCG* self,
     const SparseMatrix* matrix,
@@ -125,6 +127,7 @@ SolverResult CG_solve(
     return result;
 }
 
+// TODO: Implement
 static void PCG_step(
     const SparseMatrix* matrix,
     Vector* guess,
@@ -176,6 +179,7 @@ static void PCG_step(
     }
 }
 
+// TODO: Implement
 SolverResult PCG_solve(
     void* ptr,
     const SparseMatrix* matrix,
