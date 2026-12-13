@@ -81,27 +81,27 @@ typedef struct {
     fp_t rel_tol;
     size_t max_iter;
     Preconditioner* preconditioner;
-} PBiCGOptions;
+} BiCGOptions;
 
-#define PBICG_OPTIONS_DEFAULT { \
+#define BICG_OPTIONS_DEFAULT { \
     .abs_tol = 1e-10, \
     .rel_tol = 1e-5, \
     .max_iter = 100, \
     .preconditioner = NULL, \
 }
 
-struct PBiCGStruct;
-typedef struct PBiCGStruct PBiCG;
+struct BiCGStruct;
+typedef struct BiCGStruct BiCG;
 
-struct PBiCGStruct {
-    PBiCGOptions options;
+struct BiCGStruct {
+    BiCGOptions options;
 
-    Solver(*solver)(PBiCG* self);
+    Solver(*solver)(BiCG* self);
 };
 
-extern PBiCG PBiCG_init(const PBiCGOptions options);
+extern BiCG BiCG_init(const BiCGOptions options);
 
-extern Solver PBiCG_solver(PBiCG* self);
+extern Solver BiCG_solver(BiCG* self);
 
 typedef struct {
     fp_t abs_tol;
