@@ -25,7 +25,7 @@ A small sparse matrix solver library written in C.
         - Gauss-Seidel Preconditioner
         - Incomplute LU Factorization (ILU) Preconditioner
             - ILU(0) & ILU(p)
-        - Diagonal ILU Preconditioenr (DILU)
+        - Diagonal ILU Preconditioner (DILU)
 
 ## Dependencies
 libsparsec has no external dependencies beyond libc.
