@@ -142,7 +142,7 @@ SolverResult PCG_solve(
     Vector search = Vector_empty(rhs->length);
     Vector work_vector = Vector_empty(rhs->length);
     compute_residual(matrix, guess, rhs, &residual);
-    // NOTE: Assumes left_precondition doesn't overwrite work_vector[i] until it's no longer needed
+    // NOTE: Assumes left_precondition doesn't overwrite residual[i] until it's no longer needed
     self->options.preconditioner->left_precondition(
         self->options.preconditioner,
         &residual,
