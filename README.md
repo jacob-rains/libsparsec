@@ -13,8 +13,8 @@ A small sparse matrix solver library written in C.
 - Modular solver interface for symmetric and asymmetric matrices
     - Currently implemented solvers:
         - Preconditioned Biconjugate Gradient Stabilized (PBiCGStab)
-    - Planned solvers:
         - Preconditioned Conjugate Gradient (PCG)
+    - Planned solvers:
         - Preconditioned Biconjugate Gradient (PBiCG)
         - Generalized Minimum Residual Method (GMRES)
         - Arnoldi Eigenvalue solver
