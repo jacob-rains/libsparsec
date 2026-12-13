@@ -101,7 +101,6 @@ SolverResult CG_solve(
     return result;
 }
 
-// TODO: Implement
 static void PCG_step(
     const SparseMatrix* matrix,
     Vector* guess,
@@ -129,7 +128,6 @@ static void PCG_step(
     Vector_axby(1.0, work_vector, search_step, search, search);
 }
 
-// TODO: Implement
 SolverResult PCG_solve(
     void* ptr,
     const SparseMatrix* matrix,
