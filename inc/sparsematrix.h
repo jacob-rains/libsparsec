@@ -186,4 +186,19 @@ extern void CSCMatrix_free(CSCMatrix* mat);
 
 extern SparseMatrix CSCMatrix_sparse_matrix(const CSCMatrix* self);
 
+// Converters
+
+// Converts CSRMatrix to COOMatrix (does not free existing CSRMatrix)
+extern COOMatrix CSR_to_COO(const CSRMatrix* mat);
+// Converts COOMatrix to CSRMatrix (does not free existing COOMatrix)
+extern CSRMatrix COO_to_CSR(const COOMatrix* mat);
+// Converts CSCMatrix to COOMatrix (does not free existing CSCMatrix)
+extern COOMatrix CSC_to_COO(const CSCMatrix* mat);
+// Converts COOMatrix to CSCMatrix (does not free existing COOMatrix)
+extern CSCMatrix COO_to_CSC(const COOMatrix* mat);
+// Converts CSRMatrix to CSCMatrix (does not free existing CSRMatrix)
+extern CSCMatrix CSR_to_CSC(const CSRMatrix* mat);
+// Converts CSCMatrix to CSRMatrix (does not free existing CSCMatrix)
+extern CSRMatrix CSC_to_CSR(const CSCMatrix* mat);
+
 #endif // SPARSE_MATRIX_H_

@@ -1,0 +1,61 @@
+#include "sparsematrix.h"
+
+// Converts CSRMatrix to COOMatrix (does not free existing CSRMatrix)
+COOMatrix CSR_to_COO(const CSRMatrix* mat) {
+    COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
+    idx_t index = 0;
+    for (idx_t row_i = 0; row_i < mat->nrows; row_i++) {
+        for (idx_t col_j = mat->row_ptrs[row_i]; col_j < mat->row_ptrs[row_i + 1]; col_j++) {
+            result.row_idx[index] = row_i;
+            result.col_idx[index] = col_j;
+            result.data[index] = mat->data[mat->col_idx[col_j]];
+            index++;
+        }
+    }
+
+    return result;
+}
+
+// Converts COOMatrix to CSRMatrix (does not free existing COOMatrix)
+// TODO: Implement
+CSRMatrix COO_to_CSR(const COOMatrix* mat) {
+    CSRMatrix result = CSRMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
+
+    return result;
+}
+
+// Converts CSCMatrix to COOMatrix (does not free existing CSCMatrix)
+// TODO: Implement
+COOMatrix CSC_to_COO(const CSCMatrix* mat) {
+    COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
+
+    return result;
+}
+
+// Converts COOMatrix to CSCMatrix (does not free existing COOMatrix)
+// TODO: Implement
+CSCMatrix COO_to_CSC(const COOMatrix* mat) {
+    CSCMatrix result = CSCMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
+
+    return result;
+}
+
+// Converts CSRMatrix to CSCMatrix (does not free existing CSRMatrix)
+// TODO: Improve
+CSCMatrix CSR_to_CSC(const CSRMatrix* mat) {
+    COOMatrix intermed = COOMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
+    CSCMatrix result = COO_to_CSC(&intermed);
+    COOMatrix_free(&intermed);
+
+    return result;
+}
+
+// Converts CSCMatrix to CSRMatrix (does not free existing CSCMatrix)
+// TODO: Improve
+CSRMatrix CSC_to_CSR(const CSCMatrix* mat) {
+    COOMatrix intermed = COOMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
+    CSRMatrix result = COO_to_CSR(&intermed);
+    COOMatrix_free(&intermed);
+
+    return result;
+}
