@@ -38,48 +38,29 @@ static void compute_residual(
     }
 }
 
-// TODO: Implement
 static void CG_step(
     const SparseMatrix* matrix,
     Vector* guess,
     Vector* residual,
-    const Vector* residual_0,
     Vector* search,
-    Vector* work_vector_1,
-    Vector* work_vector_2
+    Vector* work_vector
 ) {
     // Ap = A @ p
-    matrix->matvec(matrix, search, work_vector_1);
-    // rdr: float = r.dot(r0)
-    const fp_t res_product = Vector_dot(residual, residual_0);
-    // alpha = rdr / dot(Ap, r0)
-    const fp_t guess_step = res_product / Vector_dot(work_vector_1, residual_0);
-    // s = r - alpha * Ap
-    Vector_axby(1.0, residual, -guess_step, work_vector_1, residual);
-    // As = A @ s
-    matrix->matvec(matrix, residual, work_vector_2);
-    // omega = dot(As, s) / dot(As, As)
-    const fp_t grad_step = Vector_dot(work_vector_2, residual)
-                         / Vector_dot(work_vector_2, work_vector_2);
-    // x += alpha * p + omega * s
-    for (idx_t i = 0; i < guess->length; i++) {
-        guess->array[i] +=
-            guess_step * search->array[i] + grad_step * residual->array[i];
-    }
-    // r = s - omega * As
-    Vector_axby(1.0, residual, -grad_step, work_vector_2, residual);
-    // beta = dot(r, r0) * alpha / (rdr * omega)
-    const fp_t search_step = Vector_dot(residual, residual_0) * guess_step
-                           / (res_product * grad_step);
-    // p = r + beta * (p - omega * Ap)
-    for (idx_t i = 0; i < search->length; i++) {
-        search->array[i] = residual->array[i] + search_step * (
-            search->array[i] - grad_step * work_vector_1->array[i]
-        );
-    }
+    matrix->matvec(matrix, search, work_vector);
+    // rdr = r.dot(r)
+    const fp_t res_product = Vector_dot(residual, residual);
+    // alpha = rdr / p.dot(Ap)
+    const fp_t guess_step = res_product / Vector_dot(work_vector, search);
+    // x += alpha * p
+    Vector_axby(1.0, guess, guess_step, search, guess);
+    // r -= alpha * Ap
+    Vector_axby(1.0, residual, -guess_step, work_vector, residual);
+    // beta = r.dot(r) / rdr
+    const fp_t search_step = Vector_dot(residual, residual) / res_product;
+    // p = r + beta * p
+    Vector_axby(1.0, residual, search_step, search, search);
 }
 
-// TODO: Implement
 SolverResult CG_solve(
     const PCG* self,
     const SparseMatrix* matrix,
@@ -88,12 +69,9 @@ SolverResult CG_solve(
 ) {
     // Initialize vectors
     Vector residual = Vector_empty(rhs->length);
-    Vector residual_0 = Vector_empty(rhs->length);
     Vector search = Vector_empty(rhs->length);
-    Vector work_vector_1 = Vector_empty(rhs->length);
-    Vector work_vector_2 = Vector_empty(rhs->length);
+    Vector work_vector = Vector_empty(rhs->length);
     compute_residual(matrix, guess, rhs, &residual);
-    Vector_copy_Vector(&residual_0, &residual);
     Vector_copy_Vector(&search, &residual);
 
     SolverResult result = {
@@ -105,10 +83,8 @@ SolverResult CG_solve(
             matrix,
             guess,
             &residual,
-            &residual_0,
             &search,
-            &work_vector_1,
-            &work_vector_2
+            &work_vector
         );
         result.residual_norm = Vector_norm(&residual);
         if (result.residual_norm < self->options.rel_tol * Vector_norm(guess)) {
@@ -119,10 +95,8 @@ SolverResult CG_solve(
     }
 
     Vector_deinit(&residual);
-    Vector_deinit(&residual_0);
     Vector_deinit(&search);
-    Vector_deinit(&work_vector_1);
-    Vector_deinit(&work_vector_2);
+    Vector_deinit(&work_vector);
 
     return result;
 }
