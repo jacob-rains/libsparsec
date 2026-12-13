@@ -228,23 +228,22 @@ TestResult test_csrmatrix_get() {
 
 TestResult test_cscmatrix_get() {
     printf("test_cscmatrix_get()\n");
-    idx_t nrows = 8;
-    idx_t ncols = 6;
+    idx_t nrows = 7;
+    idx_t ncols = 8;
     idx_t nnz = 7;
 
     CSCMatrix mat = CSCMatrix_init(nrows, ncols, nnz);
-    //      0  1  2  3  4  5
-    // 0: [ 1     |  3      ]
-    // 1: [    2  |         ]
-    // 2: [-------+---------] // Intentional blank line
-    // 3: [       | -1      ]
-    // 4: [       |     3   ]
-    // 5: [       |     9  3]
-    // 6: [-------+---------] // Intentional blank bottom lines
-    // 7: [-------+---------]
-    //            ^ Intentional blank column
+    //      0  1  2  3  4  5  6  7
+    // 0: [ 1     |  3        |  |]
+    // 1: [    2  |           |  |]
+    // 2: [-------+-----------+--+] // Intentional blank line
+    // 3: [       | -1        |  |]
+    // 4: [       |     3     |  |]
+    // 5: [       |     9  3  |  |]
+    // 6: [-------+-----------+--+] // Intentional blank bottom line
+    //            ^           ^  ^ Intentional blank columns
     const idx_t mat_rows[] = { 0, 1, 0, 3, 4, 5, 5 };
-    const idx_t mat_cols[] = { 0, 1, 2, 2, 4, 6, 7 };
+    const idx_t mat_cols[] = { 0, 1, 2, 2, 4, 6, 7, 7, 7 };
     const fp_t mat_data[] = { 1, 2, 3, -1, 3, 9, 3 };
     CSCMatrix_set_row_idx(&mat, mat_rows, nnz);
     CSCMatrix_set_col_ptrs(&mat, mat_cols, ncols + 1);
@@ -255,17 +254,20 @@ TestResult test_cscmatrix_get() {
     if (sp_mat.get(&sp_mat, 0, 3) != 3) return fail_test(__LINE__);
     if (sp_mat.get(&sp_mat, 1, 1) != 2) return fail_test(__LINE__);
     if (sp_mat.get(&sp_mat, 2, 2) != 0) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 2, 6) != 0) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 2, 7) != 0) return fail_test(__LINE__);
     if (sp_mat.get(&sp_mat, 3, 3) != -1) return fail_test(__LINE__);
     if (sp_mat.get(&sp_mat, 4, 1) != 0) return fail_test(__LINE__);
     if (sp_mat.get(&sp_mat, 4, 4) != 3) return fail_test(__LINE__);
     if (sp_mat.get(&sp_mat, 5, 4) != 9) return fail_test(__LINE__);
     if (sp_mat.get(&sp_mat, 5, 5) != 3) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 5, 6) != 0) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 5, 7) != 0) return fail_test(__LINE__);
     if (sp_mat.get(&sp_mat, 6, 0) != 0) return fail_test(__LINE__);
     if (sp_mat.get(&sp_mat, 6, 2) != 0) return fail_test(__LINE__);
     if (sp_mat.get(&sp_mat, 6, 4) != 0) return fail_test(__LINE__);
-    if (sp_mat.get(&sp_mat, 7, 1) != 0) return fail_test(__LINE__);
-    if (sp_mat.get(&sp_mat, 7, 2) != 0) return fail_test(__LINE__);
-    if (sp_mat.get(&sp_mat, 7, 5) != 0) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 6, 6) != 0) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 6, 7) != 0) return fail_test(__LINE__);
 
     CSCMatrix_free(&mat);
 
