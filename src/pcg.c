@@ -106,51 +106,27 @@ static void PCG_step(
     const SparseMatrix* matrix,
     Vector* guess,
     Vector* residual,
-    const Vector* residual_0,
     Vector* search,
-    Vector* work_vector_1,
-    Vector* work_vector_2,
-    Vector* work_vector_3,
-    Vector* work_vector_4,
-    Vector* work_vector_5,
+    Vector* work_vector,
     const Preconditioner* precon
 ) {
-    // pt -> work_vector_3 = precon.apply_inverse(p)
-    precon->precondition(precon, search, work_vector_3);
-    // Apt -> work_vector_1 = A @ pt
-    matrix->matvec(matrix, work_vector_3, work_vector_1);
-    // rdr -> res_product = r.dot(r0)
-    const fp_t res_product = Vector_dot(residual, residual_0);
-    // alpha -> guess_step = rdr / Apt.dot(r0)
-    const fp_t guess_step = res_product / Vector_dot(work_vector_1, residual_0);
-    // s -> residual = r - alpha * Apt
-    Vector_axby(1.0, residual, -guess_step, work_vector_1, residual);
-    // x += alpha * pt
-    Vector_axby(1.0, guess, guess_step, work_vector_3, guess);
-    // precon.apply_left_inverse(s) -> work_vector_4
-    precon->left_precondition(precon, residual, work_vector_4);
-    // st -> work_vector_3 = precon.apply_inverse(s)
-    precon->right_precondition(precon, work_vector_4, work_vector_3);
-    // Ast -> work_vector_2 = A @ st
-    matrix->matvec(matrix, work_vector_3, work_vector_2);
-    // kit -> work_vector_5 = precon.apply_left_inverse(Ast)
-    precon->left_precondition(precon, work_vector_2, work_vector_5);
-    // omega -> grad_step = kit.dot(precon.apply_left_inverse(s)) / kit.dot(kit)
-    const fp_t grad_step = Vector_dot(work_vector_5, work_vector_4) 
-                         / Vector_dot(work_vector_5, work_vector_5);
-    // x += omega * st
-    Vector_axby(1.0, guess, grad_step, work_vector_3, guess);
-    // r = s - omega * Ast
-    Vector_axby(1.0, residual, -grad_step, work_vector_2, residual);
-    // beta = r.dot(r0) * alpha / (rdr * omega)
-    const fp_t search_step = Vector_dot(residual, residual_0) * guess_step 
-                           / (res_product * grad_step);
-    // p = r + beta * (p - omega * Apt)
-    for (idx_t i = 0; i < search->length; i++) {
-        search->array[i] = residual->array[i] + search_step * (
-            search->array[i] - grad_step * work_vector_1->array[i]
-        );
-    }
+    // Ap = A @ p
+    matrix->matvec(matrix, search, work_vector);
+    // rdr = r.dot(r)
+    const fp_t res_product = Vector_dot(residual, residual);
+    // alpha = rdr / p.dot(Ap)
+    const fp_t guess_step = res_product / Vector_dot(work_vector, search);
+    // x += alpha * p
+    Vector_axby(1.0, guess, guess_step, search, guess);
+    // r -= alpha * precon.apply_left_inverse(Ap)
+    // NOTE: Assumes left_precondition doesn't overwrite work_vector[i] until it's no longer needed
+    precon->left_precondition(precon, work_vector, work_vector);
+    Vector_axby(1.0, residual, -guess_step, work_vector, residual);
+    // beta = r.dot(r) / rdr
+    const fp_t search_step = Vector_dot(residual, residual) / res_product;
+    // p = precon.apply_right_inverse(r) + beta * p
+    precon->left_precondition(precon, residual, work_vector);
+    Vector_axby(1.0, work_vector, search_step, search, search);
 }
 
 // TODO: Implement
@@ -165,16 +141,20 @@ SolverResult PCG_solve(
     if (self->options.preconditioner == NULL) return CG_solve(self, matrix, rhs, guess);
     // Initialize vectors
     Vector residual = Vector_empty(rhs->length);
-    Vector residual_0 = Vector_empty(rhs->length);
     Vector search = Vector_empty(rhs->length);
-    Vector work_vector_1 = Vector_empty(rhs->length);
-    Vector work_vector_2 = Vector_empty(rhs->length);
-    Vector work_vector_3 = Vector_empty(rhs->length);
-    Vector work_vector_4 = Vector_empty(rhs->length);
-    Vector work_vector_5 = Vector_empty(rhs->length);
+    Vector work_vector = Vector_empty(rhs->length);
     compute_residual(matrix, guess, rhs, &residual);
-    Vector_copy_Vector(&residual_0, &residual);
-    Vector_copy_Vector(&search, &residual);
+    // NOTE: Assumes left_precondition doesn't overwrite work_vector[i] until it's no longer needed
+    self->options.preconditioner->left_precondition(
+        self->options.preconditioner,
+        &residual,
+        &residual
+    );
+    self->options.preconditioner->right_precondition(
+        self->options.preconditioner,
+        &residual,
+        &search
+    );
 
     SolverResult result = {
         .converged = false,
@@ -185,13 +165,8 @@ SolverResult PCG_solve(
             matrix,
             guess,
             &residual,
-            &residual_0,
             &search,
-            &work_vector_1,
-            &work_vector_2,
-            &work_vector_3,
-            &work_vector_4,
-            &work_vector_5,
+            &work_vector,
             self->options.preconditioner
         );
         result.residual_norm = Vector_norm(&residual);
@@ -203,13 +178,8 @@ SolverResult PCG_solve(
     }
 
     Vector_deinit(&residual);
-    Vector_deinit(&residual_0);
     Vector_deinit(&search);
-    Vector_deinit(&work_vector_1);
-    Vector_deinit(&work_vector_2);
-    Vector_deinit(&work_vector_3);
-    Vector_deinit(&work_vector_4);
-    Vector_deinit(&work_vector_5);
+    Vector_deinit(&work_vector);
 
     return result;
 }
