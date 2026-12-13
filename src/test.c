@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #include "sparsec.h"
+#include "sparsematrix.h"
 
 #include <stdio.h>
 #include <stdbool.h>
@@ -198,9 +199,9 @@ TestResult test_csrmatrix_get() {
     const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
     const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
     const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-    memcpy(mat.row_ptrs, mat_rows, (nrows + 1) * sizeof(idx_t));
-    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
+    CSRMatrix_set_row_ptrs(&mat, mat_rows, nrows + 1);
+    CSRMatrix_set_col_idx(&mat, mat_cols, nnz);
+    CSRMatrix_set_data(&mat, mat_data, nnz);
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     if (sp_mat.get(&sp_mat, 0, 0) != 1) return fail_test(__LINE__);
@@ -293,9 +294,9 @@ TestResult test_jacobi_preconditioner() {
     const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
 
     // Copy data to CSR Matrix
-    memcpy(mat.row_ptrs, mat_rows, (nrows + 1) * sizeof(idx_t));
-    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
+    CSRMatrix_set_row_ptrs(&mat, mat_rows, nrows + 1);
+    CSRMatrix_set_col_idx(&mat, mat_cols, nnz);
+    CSRMatrix_set_data(&mat, mat_data, nnz);
 
     // Get SparseMatrix interface from CSRMatrix
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
@@ -409,9 +410,9 @@ TestResult test_csrmatrix_matvecs() {
     const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
     const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
     const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-    memcpy(mat.row_ptrs, mat_rows, (nrows + 1) * sizeof(idx_t));
-    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
+    CSRMatrix_set_row_ptrs(&mat, mat_rows, nrows + 1);
+    CSRMatrix_set_col_idx(&mat, mat_cols, nnz);
+    CSRMatrix_set_data(&mat, mat_data, nnz);
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     Vector in_vector = Vector_empty(ncols);
