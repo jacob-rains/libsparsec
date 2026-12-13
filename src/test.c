@@ -201,6 +201,42 @@ TestResult test_csrmatrix_get() {
     return PASS;
 }
 
+TestResult test_cscmatrix_get() {
+    printf("test_cscmatrix_get()\n");
+    idx_t nrows = 8;
+    idx_t ncols = 6;
+    idx_t nnz = 7;
+
+    CSCMatrix mat = CSCMatrix_init(nrows, ncols, nnz);
+    // [1   |  3     ]
+    // [  2 |        ]
+    // [----+--------] // Intentional blank line
+    // [    | -1     ]
+    // [    |    3   ]
+    // [    |    9  3]
+    // [----+--------] // Intentional blank bottom lines
+    // [----+--------]
+    //      ^ Intentional blank column
+    const idx_t mat_rows[] = { 0, 1, 0, 3, 4, 5, 5 };
+    const idx_t mat_cols[] = { 0, 1, 2, 2, 4, 6, 7 };
+    const fp_t mat_data[] = { 1, 2, 3, -1, 3, 9, 3 };
+    memcpy(mat.col_ptrs, &mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.row_idx, &mat_rows, (ncols + 1) * sizeof(idx_t));
+    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+
+    if (sp_mat.get(&sp_mat, 2, 2) != 0) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 5, 4) != 9) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 5, 5) != 3) return fail_test(__LINE__);
+    if (sp_mat.get(&sp_mat, 6, 2) != 0) return fail_test(__LINE__);
+
+    CSCMatrix_free(&mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
+
 TestResult test_jacobi_preconditioner() {
     printf("test_jacobi_preconditioner()\n");
     idx_t nrows = 6;
@@ -1152,6 +1188,7 @@ int main() {
         test_vector_norm,
         test_vector_axby,
         test_csrmatrix_get,
+        test_cscmatrix_get,
         test_coomatrix_get,
         test_jacobi_preconditioner,
         test_coomatrix_meta,

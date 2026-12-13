@@ -166,4 +166,24 @@ extern void CSRMatrix_free(CSRMatrix* mat);
 
 extern SparseMatrix CSRMatrix_sparse_matrix(const CSRMatrix* self);
 
+struct CSCMatrixStruct;
+typedef struct CSCMatrixStruct CSCMatrix;
+
+struct CSCMatrixStruct {
+    idx_t nonzeros;
+    idx_t nrows;
+    idx_t ncols;
+
+    idx_t* row_idx;
+    idx_t* col_ptrs;
+    fp_t* data;
+
+    SparseMatrix(*sparse_matrix)(const CSCMatrix* self);
+};
+
+extern CSCMatrix CSCMatrix_init(const idx_t nrows, const idx_t ncols, const idx_t nnz);
+extern void CSCMatrix_free(CSCMatrix* mat);
+
+extern SparseMatrix CSCMatrix_sparse_matrix(const CSCMatrix* self);
+
 #endif // SPARSE_MATRIX_H_
