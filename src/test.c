@@ -151,9 +151,9 @@ TestResult test_coomatrix_get() {
     const idx_t mat_rows[] = { 0, 0, 1, 3, 4, 5, 5 };
     const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
     const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     if (sp_mat.get(&sp_mat, 0, 0) != 1) return fail_test(__LINE__);
@@ -198,9 +198,9 @@ TestResult test_csrmatrix_get() {
     const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
     const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
     const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-    memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_ptrs, mat_rows, (nrows + 1) * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     if (sp_mat.get(&sp_mat, 0, 0) != 1) return fail_test(__LINE__);
@@ -245,9 +245,9 @@ TestResult test_cscmatrix_get() {
     const idx_t mat_rows[] = { 0, 1, 0, 3, 4, 5, 5 };
     const idx_t mat_cols[] = { 0, 1, 2, 2, 4, 6, 7 };
     const fp_t mat_data[] = { 1, 2, 3, -1, 3, 9, 3 };
-    memcpy(mat.col_ptrs, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.row_idx, &mat_rows, (ncols + 1) * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.col_ptrs, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.row_idx, mat_rows, (ncols + 1) * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     if (sp_mat.get(&sp_mat, 0, 0) != 1) return fail_test(__LINE__);
@@ -293,9 +293,9 @@ TestResult test_jacobi_preconditioner() {
     const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
 
     // Copy data to CSR Matrix
-    memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_ptrs, mat_rows, (nrows + 1) * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
 
     // Get SparseMatrix interface from CSRMatrix
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
@@ -353,9 +353,9 @@ TestResult test_coomatrix_matvecs() {
     const idx_t mat_rows[] = { 0, 0, 1, 3, 4, 5, 5 };
     const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
     const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     Vector in_vector = Vector_empty(ncols);
@@ -409,9 +409,9 @@ TestResult test_csrmatrix_matvecs() {
     const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
     const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
     const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-    memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_ptrs, mat_rows, (nrows + 1) * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     Vector in_vector = Vector_empty(ncols);
@@ -465,9 +465,9 @@ TestResult test_cscmatrix_matvecs() {
     const idx_t mat_rows[] = { 0, 1, 0, 3, 4, 5, 5 };
     const idx_t mat_cols[] = { 0, 1, 2, 2, 4, 6, 7 };
     const fp_t mat_data[] = { 1, 2, 3, -1, 3, 9, 3 };
-    memcpy(mat.col_ptrs, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.row_idx, &mat_rows, (ncols + 1) * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.col_ptrs, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.row_idx, mat_rows, (ncols + 1) * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     Vector in_vector = Vector_empty(ncols);
@@ -585,9 +585,9 @@ TestResult test_cg_step() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -651,9 +651,9 @@ TestResult test_cg() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -721,9 +721,9 @@ TestResult test_pcg_step() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -793,9 +793,9 @@ TestResult test_pcg() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -869,9 +869,9 @@ TestResult test_bicg_step() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -935,9 +935,9 @@ TestResult test_bicg() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -1005,9 +1005,9 @@ TestResult test_bicgstab_step() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -1071,9 +1071,9 @@ TestResult test_bicgstab() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -1141,9 +1141,9 @@ TestResult test_pbicgstab_step() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -1213,9 +1213,9 @@ TestResult test_pbicgstab() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
-    memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+    memcpy(mat.row_idx, mat_rows, nnz * sizeof(idx_t));
+    memcpy(mat.col_idx, mat_cols, nnz * sizeof(idx_t));
+    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
