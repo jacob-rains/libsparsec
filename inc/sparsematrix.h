@@ -142,6 +142,9 @@ struct COOMatrixStruct {
 };
 
 extern COOMatrix COOMatrix_init(const idx_t nrows, const idx_t ncols, const idx_t nnz);
+extern void COOMatrix_set_row_idx(COOMatrix* self, const idx_t* row_indices, const idx_t size);
+extern void COOMatrix_set_col_idx(COOMatrix* self, const idx_t* col_indices, const idx_t size);
+extern void COOMatrix_set_data(COOMatrix* self, const fp_t* data, const idx_t size);
 extern void COOMatrix_free(COOMatrix* mat);
 
 extern SparseMatrix COOMatrix_sparse_matrix(const COOMatrix* self);
