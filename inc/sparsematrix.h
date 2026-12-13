@@ -145,6 +145,14 @@ extern COOMatrix COOMatrix_init(const idx_t nrows, const idx_t ncols, const idx_
 extern void COOMatrix_set_row_idx(COOMatrix* self, const idx_t* row_indices, const idx_t size);
 extern void COOMatrix_set_col_idx(COOMatrix* self, const idx_t* col_indices, const idx_t size);
 extern void COOMatrix_set_data(COOMatrix* self, const fp_t* data, const idx_t size);
+
+// Sorts COOMatrix arrays by row index, in increasing order.
+// Column indices are also sorted for equal row index.
+extern void COOMatrix_sort_by_row(COOMatrix* mat);
+
+// Sorts COOMatrix arrays by column index, in increasing order.
+// Row indices are also sorted for equal column index.
+extern void COOMatrix_sort_by_col(COOMatrix* mat);
 extern void COOMatrix_free(COOMatrix* mat);
 
 extern SparseMatrix COOMatrix_sparse_matrix(const COOMatrix* self);

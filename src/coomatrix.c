@@ -95,6 +95,92 @@ void COOMatrix_set_data(
     memcpy(self->data, data, size * sizeof(idx_t));
 }
 
+typedef struct {
+    idx_t row;
+    idx_t col;
+    fp_t data;
+} COOMatrixIndex;
+
+static inline void pack_indices(const COOMatrix* mat, COOMatrixIndex* indices) {
+    for (idx_t idx = 0; idx < mat->nonzeros; idx++) {
+        indices[idx].row = mat->row_idx[idx];
+        indices[idx].col = mat->col_idx[idx];
+        indices[idx].data = mat->data[idx];
+    }
+}
+
+static inline void unpack_indices(COOMatrix* mat, const COOMatrixIndex* indices) {
+    for (idx_t idx = 0; idx < mat->nonzeros; idx++) {
+        mat->row_idx[idx] = indices[idx].row;
+        mat->col_idx[idx] = indices[idx].col;
+        mat->data[idx] = indices[idx].data;
+    }
+}
+
+static int unstable_row_cmp(const void* a, const void* b) {
+    const COOMatrixIndex* idx_a = (const COOMatrixIndex*) a;
+    const COOMatrixIndex* idx_b = (const COOMatrixIndex*) b;
+    // > so smallest first
+    return idx_a->row > idx_b->row;
+}
+
+static int unstable_col_cmp(const void* a, const void* b) {
+    const COOMatrixIndex* idx_a = (const COOMatrixIndex*) a;
+    const COOMatrixIndex* idx_b = (const COOMatrixIndex*) b;
+    // > so smallest first
+    return idx_a->col > idx_b->col;
+}
+
+static int stable_row_cmp(const void* a, const void* b) {
+    const COOMatrixIndex* idx_a = (const COOMatrixIndex*) a;
+    const COOMatrixIndex* idx_b = (const COOMatrixIndex*) b;
+    // Stabilize by column
+    if (idx_a->row == idx_b->row)
+        return idx_a->col > idx_b->col;
+    // > so smallest first
+    return idx_a->row > idx_b->row;
+}
+
+static int stable_col_cmp(const void* a, const void* b) {
+    const COOMatrixIndex* idx_a = (const COOMatrixIndex*) a;
+    const COOMatrixIndex* idx_b = (const COOMatrixIndex*) b;
+    // Stabilize by row
+    if (idx_a->col == idx_b->col)
+        return idx_a->row > idx_b->row;
+    // > so smallest first
+    return idx_a->col > idx_b->col;
+}
+
+// Sorts COOMatrix arrays by row index, in increasing order.
+// Column indices are also sorted for equal row index.
+void COOMatrix_sort_by_row(COOMatrix* mat) {
+    COOMatrixIndex* indices = 
+        (COOMatrixIndex*) malloc(mat->nonzeros * sizeof(COOMatrixIndex));
+    pack_indices(mat, indices);
+    // Sort by columns first.  Allowed to be unstable
+    qsort(indices, mat->nonzeros, sizeof(COOMatrixIndex), unstable_col_cmp);
+    // Sort by rows second.  Must be stable
+    qsort(indices, mat->nonzeros, sizeof(COOMatrixIndex), stable_row_cmp);
+    // Unpack indices
+    unpack_indices(mat, indices);
+    free(indices);
+}
+
+// Sorts COOMatrix arrays by column index, in increasing order.
+// Row indices are also sorted for equal column index.
+void COOMatrix_sort_by_col(COOMatrix* mat) {
+    COOMatrixIndex* indices = 
+        (COOMatrixIndex*) malloc(mat->nonzeros * sizeof(COOMatrixIndex));
+    pack_indices(mat, indices);
+    // Sort by rows first.  Allowed to be unstable
+    qsort(indices, mat->nonzeros, sizeof(COOMatrixIndex), unstable_row_cmp);
+    // Sort by columns second.  Must be stable
+    qsort(indices, mat->nonzeros, sizeof(COOMatrixIndex), stable_col_cmp);
+    // Unpack indices
+    unpack_indices(mat, indices);
+    free(indices);
+}
+
 void COOMatrix_free(COOMatrix* mat) {
     if (mat->row_idx != NULL) {
         free(mat->row_idx);
