@@ -19,6 +19,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 CSCMatrix CSCMatrix_init(
     const idx_t nrows,
@@ -30,14 +31,68 @@ CSCMatrix CSCMatrix_init(
         .nrows = nrows,
         .ncols = ncols,
 
-        .col_ptrs = (idx_t*) calloc(nrows + 1, sizeof(idx_t)),
         .row_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
+        .col_ptrs = (idx_t*) calloc(ncols + 1, sizeof(idx_t)),
         .data = (fp_t*) malloc(sizeof(fp_t) * nnz),
 
         .sparse_matrix = CSCMatrix_sparse_matrix
     };
 
     return result;
+}
+
+void CSCMatrix_set_row_idx(
+    CSCMatrix* self,
+    const idx_t* row_idx,
+    const idx_t size
+) {
+    if (self->nonzeros != size) {
+        fprintf(
+            stderr,
+            __FILE_NAME__ "/CSCMatrix_set_row_idx: Dimension mismatch (%zu != %zu)",
+            self->nonzeros,
+            size
+        );
+        fflush(stderr);
+        exit(1);
+    }
+    memcpy(self->row_idx, row_idx, size * sizeof(idx_t));
+}
+
+void CSCMatrix_set_col_ptrs(
+    CSCMatrix* self,
+    const idx_t* col_ptrs,
+    const idx_t size
+) {
+    if (self->ncols + 1 != size) {
+        fprintf(
+            stderr,
+            __FILE_NAME__ "/CSCMatrix_set_col_ptrs: Dimension mismatch (%zu != %zu)",
+            self->ncols + 1,
+            size
+        );
+        fflush(stderr);
+        exit(1);
+    }
+    memcpy(self->col_ptrs, col_ptrs, size * sizeof(idx_t));
+}
+
+void CSCMatrix_set_data(
+    CSCMatrix* self,
+    const fp_t* data,
+    const idx_t size
+) {
+    if (self->nonzeros != size) {
+        fprintf(
+            stderr,
+            __FILE_NAME__ "/CSCMatrix_set_data: Dimension mismatch (%zu != %zu)",
+            self->nonzeros,
+            size
+        );
+        fflush(stderr);
+        exit(1);
+    }
+    memcpy(self->data, data, size * sizeof(idx_t));
 }
 
 void CSCMatrix_free(CSCMatrix* mat) {

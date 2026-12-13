@@ -246,9 +246,9 @@ TestResult test_cscmatrix_get() {
     const idx_t mat_rows[] = { 0, 1, 0, 3, 4, 5, 5 };
     const idx_t mat_cols[] = { 0, 1, 2, 2, 4, 6, 7 };
     const fp_t mat_data[] = { 1, 2, 3, -1, 3, 9, 3 };
-    memcpy(mat.col_ptrs, mat_cols, nnz * sizeof(idx_t));
-    memcpy(mat.row_idx, mat_rows, (ncols + 1) * sizeof(idx_t));
-    memcpy(mat.data, mat_data, nnz * sizeof(fp_t));
+    CSCMatrix_set_row_idx(&mat, mat_rows, nnz);
+    CSCMatrix_set_col_ptrs(&mat, mat_cols, ncols + 1);
+    CSCMatrix_set_data(&mat, mat_data, nnz);
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     if (sp_mat.get(&sp_mat, 0, 0) != 1) return fail_test(__LINE__);
