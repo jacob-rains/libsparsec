@@ -105,11 +105,11 @@ MatvecError CSCMatrix_matvec(
     const CSCMatrix* self = (CSCMatrix*) ptr;
     if (self->ncols != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
     if (self->nrows != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-    for (idx_t row_i = 0; row_i < self->nrows; row_i++) {
-        out_vec->array[row_i] = 0;
-        for (idx_t col_j = self->col_ptrs[row_i]; col_j < self->col_ptrs[row_i + 1]; col_j++) {
-            out_vec->array[row_i] += 
-                self->data[col_j] * in_vec->array[self->row_idx[col_j]];
+    memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
+    for (idx_t col_i = 0; col_i < self->ncols; col_i++) {
+        for (idx_t row_j = self->col_ptrs[col_i]; row_j < self->col_ptrs[col_i + 1]; row_j++) {
+            out_vec->array[self->row_idx[row_j]] += 
+                self->data[row_j] * in_vec->array[col_i];
         }
     }
     return NO_ERROR;
@@ -123,11 +123,11 @@ MatvecError CSCMatrix_transpose_matvec(
     const CSCMatrix* self = (CSCMatrix*) ptr;
     if (self->nrows != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
     if (self->ncols != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-    memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
-    for (idx_t row_i = 0; row_i < self->nrows; row_i++) {
-        for (idx_t col_j = self->col_ptrs[row_i]; col_j < self->col_ptrs[row_i + 1]; col_j++) {
-            out_vec->array[self->row_idx[col_j]] += 
-                self->data[col_j] * in_vec->array[row_i];
+    for (idx_t col_i = 0; col_i < self->ncols; col_i++) {
+        out_vec->array[col_i] = 0;
+        for (idx_t row_j = self->col_ptrs[col_i]; row_j < self->col_ptrs[col_i + 1]; row_j++) {
+            out_vec->array[col_i] += 
+                self->data[row_j] * in_vec->array[self->row_idx[row_j]];
         }
     }
     return NO_ERROR;

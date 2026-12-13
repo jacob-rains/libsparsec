@@ -6,8 +6,8 @@ A small sparse matrix solver library written in C.
     - Currently implemented matrix representations:
         - Sparse COOrdinate (COOMatrix)
         - Compressed Sparse Row (CSRMatrix)
-    - Planned representations:
         - Compressed Sparse Column (CSCMatrix)
+    - Planned representations:
         - Matrix Diagonal (DIAGMatrix)
         - Ellpack-Itpack (EIMatrix)
 - Modular solver interface for symmetric and asymmetric matrices
