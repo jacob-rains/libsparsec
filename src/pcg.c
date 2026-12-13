@@ -1,5 +1,4 @@
-// pbicgstab.c: Source file implementing the Preconditioned Biconjugate
-// Gradient Stabilized solver.
+// pcg.c: Source file implementing the Preconditioned Conjugate Gradient solver.
 //
 // Copyright (C) 2026  Jacob Rains
 //
@@ -18,10 +17,10 @@
 #include "solvers.h"
 #include "sparsematrix.h"
 
-PBiCGStab PBiCGStab_init(const PBiCGStabOptions options) {
-    PBiCGStab result = {
+PCG PCG_init(const PCGOptions options) {
+    PCG result = {
         .options = options,
-        .solver = PBiCGStab_solver,
+        .solver = PCG_solver,
     };
 
     return result;
@@ -39,7 +38,7 @@ static void compute_residual(
     }
 }
 
-static void BiCGStab_step(
+static void CG_step(
     const SparseMatrix* matrix,
     Vector* guess,
     Vector* residual,
@@ -79,8 +78,8 @@ static void BiCGStab_step(
     }
 }
 
-SolverResult BiCGStab_solve(
-    const PBiCGStab* self,
+SolverResult CG_solve(
+    const PCG* self,
     const SparseMatrix* matrix,
     const Vector* rhs,
     Vector* guess
@@ -100,7 +99,7 @@ SolverResult BiCGStab_solve(
         .iterations = self->options.max_iter,
     };
     for (size_t iter = 0; iter < self->options.max_iter; iter++) {
-        BiCGStab_step(
+        CG_step(
             matrix,
             guess,
             &residual,
@@ -126,7 +125,7 @@ SolverResult BiCGStab_solve(
     return result;
 }
 
-static void PBiCGStab_step(
+static void PCG_step(
     const SparseMatrix* matrix,
     Vector* guess,
     Vector* residual,
@@ -177,15 +176,15 @@ static void PBiCGStab_step(
     }
 }
 
-SolverResult PBiCGStab_solve(
+SolverResult PCG_solve(
     void* ptr,
     const SparseMatrix* matrix,
     const Vector* rhs,
     Vector* guess
 ) {
-    const PBiCGStab* self = (PBiCGStab*) ptr;
-    // If no preconditioner is specified, just do regular BiCGStab
-    if (self->options.preconditioner == NULL) return BiCGStab_solve(self, matrix, rhs, guess);
+    const PCG* self = (PCG*) ptr;
+    // If no preconditioner is specified, just do regular CG
+    if (self->options.preconditioner == NULL) return CG_solve(self, matrix, rhs, guess);
     // Initialize vectors
     Vector residual = Vector_empty(rhs->length);
     Vector residual_0 = Vector_empty(rhs->length);
@@ -204,7 +203,7 @@ SolverResult PBiCGStab_solve(
         .iterations = self->options.max_iter,
     };
     for (size_t iter = 0; iter < self->options.max_iter; iter++) {
-        PBiCGStab_step(
+        PCG_step(
             matrix,
             guess,
             &residual,
@@ -237,11 +236,11 @@ SolverResult PBiCGStab_solve(
     return result;
 }
 
-Solver PBiCGStab_solver(PBiCGStab* self) {
+Solver PCG_solver(PCG* self) {
     Solver result = INIT_SOLVER_INTERFACE;
     SolverVTable result_vtable = {
         .impl_ptr = self,
-        .solve_impl = PBiCGStab_solve,
+        .solve_impl = PCG_solve,
     };
     result.vtable = result_vtable;
 
