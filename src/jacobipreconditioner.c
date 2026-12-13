@@ -16,6 +16,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #include "preconditioners.h"
 #include <stdlib.h>
+#include <math.h>
 
 JacobiPreconditioner JacobiPreconditioner_init(const SparseMatrix* mat) {
     JacobiPreconditioner result = {
@@ -39,20 +40,21 @@ void Jacobi_compute_preconditioner(void* ptr, const SparseMatrix* mat) {
     JacobiPreconditioner* self = (JacobiPreconditioner*) ptr;
     for (idx_t i = 0; i < self->size; i++) {
         const fp_t diag_val = mat->get(mat, i, i);
-        if (diag_val != 0) self->diag[i] = 1. / diag_val;
-        else self->diag[i] = 0;
+        if (diag_val != 0) self->diag[i] = 1. / sqrt(fabs(diag_val));
+        else self->diag[i] = 1;
     }
 }
 
+// Symmetric version of Jacobi preconditioner, so left and right are identical
 void Jacobi_left_precondition(const void* ptr, const Vector* in, Vector* out) {
     const JacobiPreconditioner* self = (JacobiPreconditioner*) ptr;
     for (idx_t i = 0; i < self->size; i++) out->array[i] = in->array[i] * self->diag[i];
 }
 
+// Symmetric version of Jacobi preconditioner, so left and right are identical
 void Jacobi_right_precondition(const void* ptr, const Vector* in, Vector* out) {
-    (void)ptr; // Prevent unused parameter warning
-    // Do nothing since Jacobi isn't a split preconditioner
-    Vector_copy_Vector(out, in);
+    const JacobiPreconditioner* self = (JacobiPreconditioner*) ptr;
+    for (idx_t i = 0; i < self->size; i++) out->array[i] = in->array[i] * self->diag[i];
 }
 
 Preconditioner JacobiPreconditioner_preconditioner(JacobiPreconditioner* self) {

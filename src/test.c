@@ -241,7 +241,7 @@ TestResult test_jacobi_preconditioner() {
 
     // Initialize true result for testing
     Vector true_precon_vec = Vector_zeros(nrows);
-    const fp_t true_precon_vec_data[] = { 1, 1, 0, 1, 1, 1 };
+    const fp_t true_precon_vec_data[] = { 1, 1, 0, -1, 1, 1 };
     Vector_copy_array(&true_precon_vec, true_precon_vec_data, nrows);
 
     // Compute preconditioner from matrix
@@ -602,11 +602,11 @@ TestResult test_pcg_step() {
     const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
     // TODO: Replace with actual result
     const fp_t true_step_result_array[] = {  // True value after one iteration
-        -0.05962169700201625,
-        -0.20843119976698982,
-        0.4417607064663456,
-        0.652990459803876,
-        0.716384887192933
+        -0.051919455785542246,
+        -0.20873024112460936,
+        0.4439310130035785,
+        0.6451929013010167,
+        0.7203559872247872
     };
     Vector guess = Vector_empty(nrows);
     Vector rhs = Vector_empty(nrows);
@@ -887,11 +887,11 @@ TestResult test_pbicg_step() {
     const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
     // TODO: Replace with actual result
     const fp_t true_step_result_array[] = {  // True value after one iteration
-        -0.05962169700201625,
-        -0.20843119976698982,
-        0.4417607064663456,
-        0.652990459803876,
-        0.716384887192933
+        -0.051919455785542246,
+        -0.20873024112460936,
+        0.4439310130035785,
+        0.6451929013010167,
+        0.7203559872247872
     };
     Vector guess = Vector_empty(nrows);
     Vector rhs = Vector_empty(nrows);
@@ -1171,11 +1171,11 @@ TestResult test_pbicgstab_step() {
     const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
     const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
     const fp_t true_step_result_array[] = {  // True value after one iteration
-        -0.05962169700201625,
-        -0.20843119976698982,
-        0.4417607064663456,
-        0.652990459803876,
-        0.716384887192933
+        -0.051919455785542246,
+        -0.20873024112460936,
+        0.4439310130035785,
+        0.6451929013010167,
+        0.7203559872247872
     };
     Vector guess = Vector_empty(nrows);
     Vector rhs = Vector_empty(nrows);
