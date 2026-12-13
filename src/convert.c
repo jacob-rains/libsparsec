@@ -25,7 +25,6 @@ CSRMatrix COO_to_CSR(const COOMatrix* mat) {
 }
 
 // Converts CSCMatrix to COOMatrix (does not free existing CSCMatrix)
-// TODO: Implement
 COOMatrix CSC_to_COO(const CSCMatrix* mat) {
     COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
     idx_t index = 0;
