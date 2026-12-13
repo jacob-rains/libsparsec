@@ -337,6 +337,43 @@ TestResult test_csr_to_coo() {
     return PASS;
 }
 
+TestResult test_csc_to_coo() {
+    printf("test_csc_to_coo()\n");
+    idx_t nrows = 7;
+    idx_t ncols = 8;
+    idx_t nnz = 7;
+
+    CSCMatrix csc_mat = CSCMatrix_init(nrows, ncols, nnz);
+    //      0  1  2  3  4  5  6  7
+    // 0: [ 1     |  3        |  |]
+    // 1: [    2  |           |  |]
+    // 2: [-------+-----------+--+] // Intentional blank line
+    // 3: [       | -1        |  |]
+    // 4: [       |     3     |  |]
+    // 5: [       |     9  3  |  |]
+    // 6: [-------+-----------+--+] // Intentional blank bottom line
+    //            ^           ^  ^ Intentional blank columns
+    const idx_t mat_rows[] = { 0, 1, 0, 3, 4, 5, 5 };
+    const idx_t mat_cols[] = { 0, 1, 2, 2, 4, 6, 7, 7, 7 };
+    const fp_t mat_data[] = { 1, 2, 3, -1, 3, 9, 3 };
+    CSCMatrix_set_row_idx(&csc_mat, mat_rows, nnz);
+    CSCMatrix_set_col_ptrs(&csc_mat, mat_cols, ncols + 1);
+    CSCMatrix_set_data(&csc_mat, mat_data, nnz);
+    COOMatrix coo_mat = CSC_to_COO(&csc_mat);
+    CSCMatrix_free(&csc_mat);
+
+    const idx_t true_coo_rows[] = { 0, 1, 0, 3, 4, 5, 5 };
+    const idx_t true_coo_cols[] = { 0, 1, 3, 3, 4, 4, 5 };
+    const fp_t true_coo_data[] = { 1, 2, 3, -1, 3, 9, 3 };
+
+    if (memcmp(coo_mat.row_idx, true_coo_rows, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(coo_mat.col_idx, true_coo_cols, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(coo_mat.data, true_coo_data, nnz * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+    COOMatrix_free(&coo_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
 
 TestResult test_jacobi_preconditioner() {
     printf("test_jacobi_preconditioner()\n");
@@ -1349,6 +1386,7 @@ int main() {
         test_cscmatrix_get,
         test_coomatrix_get,
         test_csr_to_coo,
+        test_csc_to_coo,
         test_jacobi_preconditioner,
         test_coomatrix_meta,
         test_coomatrix_interface,

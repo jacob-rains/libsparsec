@@ -28,6 +28,15 @@ CSRMatrix COO_to_CSR(const COOMatrix* mat) {
 // TODO: Implement
 COOMatrix CSC_to_COO(const CSCMatrix* mat) {
     COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
+    idx_t index = 0;
+    for (idx_t col_i = 0; col_i < mat->ncols; col_i++) {
+        for (idx_t row_j = mat->col_ptrs[col_i]; row_j < mat->col_ptrs[col_i + 1]; row_j++) {
+            result.row_idx[index] = mat->row_idx[row_j];
+            result.col_idx[index] = col_i;
+            result.data[index] = mat->data[index];
+            index++;
+        }
+    }
 
     return result;
 }
