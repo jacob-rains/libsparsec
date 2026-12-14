@@ -49,7 +49,7 @@ void COOMatrix_set_row_idx(
     if (mat->nonzeros != size) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/COOMatrix_set_row_idx: Dimension mismatch (%zu != %zu)\n",
+            __FILE__ "/COOMatrix_set_row_idx: Dimension mismatch (%zu != %zu)\n",
             mat->nonzeros,
             size
         );
@@ -67,7 +67,7 @@ void COOMatrix_set_col_idx(
     if (mat->nonzeros != size) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/COOMatrix_set_col_idx: Dimension mismatch (%zu != %zu)\n",
+            __FILE__ "/COOMatrix_set_col_idx: Dimension mismatch (%zu != %zu)\n",
             mat->nonzeros,
             size
         );
@@ -85,7 +85,7 @@ void COOMatrix_set_data(
     if (mat->nonzeros != size) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/COOMatrix_set_data: Dimension mismatch (%zu != %zu)\n",
+            __FILE__ "/COOMatrix_set_data: Dimension mismatch (%zu != %zu)\n",
             mat->nonzeros,
             size
         );

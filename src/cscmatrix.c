@@ -49,7 +49,7 @@ void CSCMatrix_set_row_idx(
     if (mat->nonzeros != size) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/CSCMatrix_set_row_idx: Dimension mismatch (%zu != %zu)\n",
+            __FILE__ "/CSCMatrix_set_row_idx: Dimension mismatch (%zu != %zu)\n",
             mat->nonzeros,
             size
         );
@@ -67,7 +67,7 @@ void CSCMatrix_set_col_ptrs(
     if (mat->ncols + 1 != size) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/CSCMatrix_set_col_ptrs: Dimension mismatch (%zu != %zu)\n",
+            __FILE__ "/CSCMatrix_set_col_ptrs: Dimension mismatch (%zu != %zu)\n",
             mat->ncols + 1,
             size
         );
@@ -85,7 +85,7 @@ void CSCMatrix_set_data(
     if (mat->nonzeros != size) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/CSCMatrix_set_data: Dimension mismatch (%zu != %zu)\n",
+            __FILE__ "/CSCMatrix_set_data: Dimension mismatch (%zu != %zu)\n",
             mat->nonzeros,
             size
         );
