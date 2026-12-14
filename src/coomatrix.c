@@ -42,57 +42,57 @@ COOMatrix COOMatrix_init(
 }
 
 void COOMatrix_set_row_idx(
-    COOMatrix* self,
+    COOMatrix* mat,
     const idx_t* row_indices,
     const idx_t size
 ) {
-    if (self->nonzeros != size) {
+    if (mat->nonzeros != size) {
         fprintf(
             stderr,
             __FILE_NAME__ "/COOMatrix_set_row_idx: Dimension mismatch (%zu != %zu)",
-            self->nonzeros,
+            mat->nonzeros,
             size
         );
         fflush(stderr);
         exit(1);
     }
-    memcpy(self->row_idx, row_indices, size * sizeof(idx_t));
+    memcpy(mat->row_idx, row_indices, size * sizeof(idx_t));
 }
 
 void COOMatrix_set_col_idx(
-    COOMatrix* self,
+    COOMatrix* mat,
     const idx_t* col_indices,
     const idx_t size
 ) {
-    if (self->nonzeros != size) {
+    if (mat->nonzeros != size) {
         fprintf(
             stderr,
             __FILE_NAME__ "/COOMatrix_set_col_idx: Dimension mismatch (%zu != %zu)",
-            self->nonzeros,
+            mat->nonzeros,
             size
         );
         fflush(stderr);
         exit(1);
     }
-    memcpy(self->col_idx, col_indices, size * sizeof(idx_t));
+    memcpy(mat->col_idx, col_indices, size * sizeof(idx_t));
 }
 
 void COOMatrix_set_data(
-    COOMatrix* self,
+    COOMatrix* mat,
     const fp_t* data,
     const idx_t size
 ) {
-    if (self->nonzeros != size) {
+    if (mat->nonzeros != size) {
         fprintf(
             stderr,
             __FILE_NAME__ "/COOMatrix_set_data: Dimension mismatch (%zu != %zu)",
-            self->nonzeros,
+            mat->nonzeros,
             size
         );
         fflush(stderr);
         exit(1);
     }
-    memcpy(self->data, data, size * sizeof(idx_t));
+    memcpy(mat->data, data, size * sizeof(idx_t));
 }
 
 typedef struct {

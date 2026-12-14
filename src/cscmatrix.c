@@ -42,57 +42,57 @@ CSCMatrix CSCMatrix_init(
 }
 
 void CSCMatrix_set_row_idx(
-    CSCMatrix* self,
+    CSCMatrix* mat,
     const idx_t* row_idx,
     const idx_t size
 ) {
-    if (self->nonzeros != size) {
+    if (mat->nonzeros != size) {
         fprintf(
             stderr,
             __FILE_NAME__ "/CSCMatrix_set_row_idx: Dimension mismatch (%zu != %zu)",
-            self->nonzeros,
+            mat->nonzeros,
             size
         );
         fflush(stderr);
         exit(1);
     }
-    memcpy(self->row_idx, row_idx, size * sizeof(idx_t));
+    memcpy(mat->row_idx, row_idx, size * sizeof(idx_t));
 }
 
 void CSCMatrix_set_col_ptrs(
-    CSCMatrix* self,
+    CSCMatrix* mat,
     const idx_t* col_ptrs,
     const idx_t size
 ) {
-    if (self->ncols + 1 != size) {
+    if (mat->ncols + 1 != size) {
         fprintf(
             stderr,
             __FILE_NAME__ "/CSCMatrix_set_col_ptrs: Dimension mismatch (%zu != %zu)",
-            self->ncols + 1,
+            mat->ncols + 1,
             size
         );
         fflush(stderr);
         exit(1);
     }
-    memcpy(self->col_ptrs, col_ptrs, size * sizeof(idx_t));
+    memcpy(mat->col_ptrs, col_ptrs, size * sizeof(idx_t));
 }
 
 void CSCMatrix_set_data(
-    CSCMatrix* self,
+    CSCMatrix* mat,
     const fp_t* data,
     const idx_t size
 ) {
-    if (self->nonzeros != size) {
+    if (mat->nonzeros != size) {
         fprintf(
             stderr,
             __FILE_NAME__ "/CSCMatrix_set_data: Dimension mismatch (%zu != %zu)",
-            self->nonzeros,
+            mat->nonzeros,
             size
         );
         fflush(stderr);
         exit(1);
     }
-    memcpy(self->data, data, size * sizeof(idx_t));
+    memcpy(mat->data, data, size * sizeof(idx_t));
 }
 
 void CSCMatrix_free(CSCMatrix* mat) {

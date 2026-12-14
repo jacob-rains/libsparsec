@@ -42,57 +42,57 @@ CSRMatrix CSRMatrix_init(
 }
 
 void CSRMatrix_set_row_ptrs(
-    CSRMatrix* self,
+    CSRMatrix* mat,
     const idx_t* row_ptrs,
     const idx_t size
 ) {
-    if (self->nrows + 1 != size) {
+    if (mat->nrows + 1 != size) {
         fprintf(
             stderr,
             __FILE_NAME__ "/CSRMatrix_set_row_ptrs: Dimension mismatch (%zu != %zu)",
-            self->nrows + 1,
+            mat->nrows + 1,
             size
         );
         fflush(stderr);
         exit(1);
     }
-    memcpy(self->row_ptrs, row_ptrs, size * sizeof(idx_t));
+    memcpy(mat->row_ptrs, row_ptrs, size * sizeof(idx_t));
 }
 
 void CSRMatrix_set_col_idx(
-    CSRMatrix* self,
+    CSRMatrix* mat,
     const idx_t* col_indices,
     const idx_t size
 ) {
-    if (self->nonzeros != size) {
+    if (mat->nonzeros != size) {
         fprintf(
             stderr,
             __FILE_NAME__ "/CSRMatrix_set_col_idx: Dimension mismatch (%zu != %zu)",
-            self->nonzeros,
+            mat->nonzeros,
             size
         );
         fflush(stderr);
         exit(1);
     }
-    memcpy(self->col_idx, col_indices, size * sizeof(idx_t));
+    memcpy(mat->col_idx, col_indices, size * sizeof(idx_t));
 }
 
 void CSRMatrix_set_data(
-    CSRMatrix* self,
+    CSRMatrix* mat,
     const fp_t* data,
     const idx_t size
 ) {
-    if (self->nonzeros != size) {
+    if (mat->nonzeros != size) {
         fprintf(
             stderr,
             __FILE_NAME__ "/CSRMatrix_set_data: Dimension mismatch (%zu != %zu)",
-            self->nonzeros,
+            mat->nonzeros,
             size
         );
         fflush(stderr);
         exit(1);
     }
-    memcpy(self->data, data, size * sizeof(idx_t));
+    memcpy(mat->data, data, size * sizeof(idx_t));
 }
 
 void CSRMatrix_free(CSRMatrix* mat) {

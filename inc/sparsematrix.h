@@ -142,9 +142,9 @@ struct COOMatrixStruct {
 };
 
 extern COOMatrix COOMatrix_init(const idx_t nrows, const idx_t ncols, const idx_t nnz);
-extern void COOMatrix_set_row_idx(COOMatrix* self, const idx_t* row_indices, const idx_t size);
-extern void COOMatrix_set_col_idx(COOMatrix* self, const idx_t* col_indices, const idx_t size);
-extern void COOMatrix_set_data(COOMatrix* self, const fp_t* data, const idx_t size);
+extern void COOMatrix_set_row_idx(COOMatrix* mat, const idx_t* row_indices, const idx_t size);
+extern void COOMatrix_set_col_idx(COOMatrix* mat, const idx_t* col_indices, const idx_t size);
+extern void COOMatrix_set_data(COOMatrix* mat, const fp_t* data, const idx_t size);
 
 // Sorts COOMatrix arrays by row index, in increasing order.
 // Column indices are also sorted for equal row index.
@@ -173,9 +173,9 @@ struct CSRMatrixStruct {
 };
 
 extern CSRMatrix CSRMatrix_init(const idx_t nrows, const idx_t ncols, const idx_t nnz);
-extern void CSRMatrix_set_row_ptrs(CSRMatrix* self, const idx_t* row_ptrs, const idx_t size);
-extern void CSRMatrix_set_col_idx(CSRMatrix* self, const idx_t* col_indices, const idx_t size);
-extern void CSRMatrix_set_data(CSRMatrix* self, const fp_t* data, const idx_t size);
+extern void CSRMatrix_set_row_ptrs(CSRMatrix* mat, const idx_t* row_ptrs, const idx_t size);
+extern void CSRMatrix_set_col_idx(CSRMatrix* mat, const idx_t* col_indices, const idx_t size);
+extern void CSRMatrix_set_data(CSRMatrix* mat, const fp_t* data, const idx_t size);
 extern void CSRMatrix_free(CSRMatrix* mat);
 
 extern SparseMatrix CSRMatrix_sparse_matrix(const CSRMatrix* self);
@@ -196,9 +196,9 @@ struct CSCMatrixStruct {
 };
 
 extern CSCMatrix CSCMatrix_init(const idx_t nrows, const idx_t ncols, const idx_t nnz);
-extern void CSCMatrix_set_row_idx(CSCMatrix* self, const idx_t* row_indices, const idx_t size);
-extern void CSCMatrix_set_col_ptrs(CSCMatrix* self, const idx_t* col_ptrs, const idx_t size);
-extern void CSCMatrix_set_data(CSCMatrix* self, const fp_t* data, const idx_t size);
+extern void CSCMatrix_set_row_idx(CSCMatrix* mat, const idx_t* row_indices, const idx_t size);
+extern void CSCMatrix_set_col_ptrs(CSCMatrix* mat, const idx_t* col_ptrs, const idx_t size);
+extern void CSCMatrix_set_data(CSCMatrix* mat, const fp_t* data, const idx_t size);
 extern void CSCMatrix_free(CSCMatrix* mat);
 
 extern SparseMatrix CSCMatrix_sparse_matrix(const CSCMatrix* self);
