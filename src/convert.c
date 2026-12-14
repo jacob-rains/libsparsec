@@ -14,7 +14,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
-#include "sparsematrix.h"
+#include "sparsec_sparsematrix.h"
 
 // Converts CSRMatrix to COOMatrix (does not free existing CSRMatrix)
 COOMatrix CSR_to_COO(const CSRMatrix* mat) {

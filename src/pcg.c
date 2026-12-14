@@ -14,8 +14,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
-#include "solvers.h"
-#include "sparsematrix.h"
+#include "sparsec_solvers.h"
+#include "sparsec_sparsematrix.h"
 
 PCG PCG_init(const PCGOptions options) {
     PCG result = {

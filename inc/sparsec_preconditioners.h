@@ -1,4 +1,4 @@
-// preconditioners.h: Header file defining Preconditioner interface and
+// sparsec_preconditioners.h: Header file defining Preconditioner interface and
 // implementations.
 //
 // Copyright (C) 2026  Jacob Rains
@@ -18,7 +18,7 @@
 #ifndef PRECONDITIONERS_H_
 #define PRECONDITIONERS_H_
 
-#include "sparsematrix.h"
+#include "sparsec_sparsematrix.h"
 
 typedef struct {
     void* impl_ptr;

@@ -19,8 +19,8 @@
 
 // This is the main file to include all parts of libsparsec
 
-#include "sparsematrix.h"
-#include "preconditioners.h"
-#include "solvers.h"
+#include "sparsec_sparsematrix.h"
+#include "sparsec_preconditioners.h"
+#include "sparsec_solvers.h"
 
 #endif // SPARSEC_H_

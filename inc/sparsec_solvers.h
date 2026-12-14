@@ -1,4 +1,4 @@
-// solvers.h: Header file defining Solver interface and implementations.
+// sparsec_solvers.h: Header file defining Solver interface and implementations.
 //
 // Copyright (C) 2026  Jacob Rains
 //
@@ -18,8 +18,8 @@
 #define SOLVERS_H_
 
 #include <stdbool.h>
-#include "preconditioners.h"
-#include "sparsematrix.h"
+#include "sparsec_preconditioners.h"
+#include "sparsec_sparsematrix.h"
 
 typedef struct {
     bool converged;

@@ -1,4 +1,4 @@
-// sparsematrix.h: Header file defining SparseMatrix interface and
+// sparsec_sparsematrix.h: Header file defining SparseMatrix interface and
 // implementations, along with a basic Vector structure.
 //
 // Copyright (C) 2026  Jacob Rains
