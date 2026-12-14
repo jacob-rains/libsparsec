@@ -43,7 +43,7 @@ void Vector_copy_array(Vector* dest, const fp_t* source, const idx_t size) {
     if (dest->length != size) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/Vector_copy_array: Dimension mismatch (%zu != %zu)",
+            __FILE_NAME__ "/Vector_copy_array: Dimension mismatch (%zu != %zu)\n",
             dest->length,
             size
         );
@@ -57,7 +57,7 @@ void Vector_copy_Vector(Vector* dest, const Vector* source) {
     if (dest->length != source->length) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/Vector_copy_Vector: Dimension mismatch (%zu != %zu)",
+            __FILE_NAME__ "/Vector_copy_Vector: Dimension mismatch (%zu != %zu)\n",
             dest->length,
             source->length
         );
@@ -86,7 +86,7 @@ fp_t Vector_dot(const Vector* vector_1, const Vector* vector_2) {
     if (vector_1->length != vector_2->length) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/Vector_dot: Dimension mismatch (%zu != %zu)",
+            __FILE_NAME__ "/Vector_dot: Dimension mismatch (%zu != %zu)\n",
             vector_1->length,
             vector_2->length
         );
@@ -115,7 +115,7 @@ void Vector_axby(
     if (x->length != y->length) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/Vector_axby: x-y Dimension mismatch (%zu != %zu)",
+            __FILE_NAME__ "/Vector_axby: x-y Dimension mismatch (%zu != %zu)\n",
             x->length,
             y->length
         );

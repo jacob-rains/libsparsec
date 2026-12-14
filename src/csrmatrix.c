@@ -49,7 +49,7 @@ void CSRMatrix_set_row_ptrs(
     if (mat->nrows + 1 != size) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/CSRMatrix_set_row_ptrs: Dimension mismatch (%zu != %zu)",
+            __FILE_NAME__ "/CSRMatrix_set_row_ptrs: Dimension mismatch (%zu != %zu)\n",
             mat->nrows + 1,
             size
         );
@@ -67,7 +67,7 @@ void CSRMatrix_set_col_idx(
     if (mat->nonzeros != size) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/CSRMatrix_set_col_idx: Dimension mismatch (%zu != %zu)",
+            __FILE_NAME__ "/CSRMatrix_set_col_idx: Dimension mismatch (%zu != %zu)\n",
             mat->nonzeros,
             size
         );
@@ -85,7 +85,7 @@ void CSRMatrix_set_data(
     if (mat->nonzeros != size) {
         fprintf(
             stderr,
-            __FILE_NAME__ "/CSRMatrix_set_data: Dimension mismatch (%zu != %zu)",
+            __FILE_NAME__ "/CSRMatrix_set_data: Dimension mismatch (%zu != %zu)\n",
             mat->nonzeros,
             size
         );
