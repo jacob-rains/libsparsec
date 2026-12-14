@@ -33,9 +33,23 @@ COOMatrix CSR_to_COO(const CSRMatrix* mat) {
 }
 
 // Converts COOMatrix to CSRMatrix (does not free existing COOMatrix)
-// TODO: Implement
-CSRMatrix COO_to_CSR(const COOMatrix* mat) {
+CSRMatrix COO_to_CSR(COOMatrix* mat) {
+    COOMatrix_sort_by_row(mat);
     CSRMatrix result = CSRMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
+    idx_t current_row = 0;
+    for (idx_t idx = 0; idx < mat->nonzeros; idx++) {
+        result.data[idx] = mat->data[idx];
+        result.col_idx[idx] = mat->col_idx[idx];
+        if (mat->row_idx[idx] > current_row) {
+            for (idx_t i = current_row + 1; i <= mat->row_idx[idx]; i++) {
+                result.row_ptrs[i] = idx;
+            }
+            current_row = mat->row_idx[idx];
+        }
+    }
+    for (idx_t i = current_row + 1; i < mat->nrows + 1; i++) {
+        result.row_ptrs[i] = mat->nonzeros;
+    }
 
     return result;
 }
@@ -58,7 +72,7 @@ COOMatrix CSC_to_COO(const CSCMatrix* mat) {
 
 // Converts COOMatrix to CSCMatrix (does not free existing COOMatrix)
 // TODO: Implement
-CSCMatrix COO_to_CSC(const COOMatrix* mat) {
+CSCMatrix COO_to_CSC(COOMatrix* mat) {
     CSCMatrix result = CSCMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
 
     return result;
