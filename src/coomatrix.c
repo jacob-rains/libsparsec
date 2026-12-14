@@ -117,21 +117,7 @@ static inline void unpack_indices(COOMatrix* mat, const COOMatrixIndex* indices)
     }
 }
 
-static int unstable_row_cmp(const void* a, const void* b) {
-    const COOMatrixIndex* idx_a = (const COOMatrixIndex*) a;
-    const COOMatrixIndex* idx_b = (const COOMatrixIndex*) b;
-    // > so smallest first
-    return idx_a->row > idx_b->row;
-}
-
-static int unstable_col_cmp(const void* a, const void* b) {
-    const COOMatrixIndex* idx_a = (const COOMatrixIndex*) a;
-    const COOMatrixIndex* idx_b = (const COOMatrixIndex*) b;
-    // > so smallest first
-    return idx_a->col > idx_b->col;
-}
-
-static int stable_row_cmp(const void* a, const void* b) {
+static int row_then_col_cmp(const void* a, const void* b) {
     const COOMatrixIndex* idx_a = (const COOMatrixIndex*) a;
     const COOMatrixIndex* idx_b = (const COOMatrixIndex*) b;
     // Stabilize by column
@@ -141,7 +127,7 @@ static int stable_row_cmp(const void* a, const void* b) {
     return idx_a->row > idx_b->row;
 }
 
-static int stable_col_cmp(const void* a, const void* b) {
+static int col_then_row_cmp(const void* a, const void* b) {
     const COOMatrixIndex* idx_a = (const COOMatrixIndex*) a;
     const COOMatrixIndex* idx_b = (const COOMatrixIndex*) b;
     // Stabilize by row
@@ -157,10 +143,8 @@ void COOMatrix_sort_by_row(COOMatrix* mat) {
     COOMatrixIndex* indices = 
         (COOMatrixIndex*) malloc(mat->nonzeros * sizeof(COOMatrixIndex));
     pack_indices(mat, indices);
-    // Sort by columns first.  Allowed to be unstable
-    qsort(indices, mat->nonzeros, sizeof(COOMatrixIndex), unstable_col_cmp);
-    // Sort by rows second.  Must be stable
-    qsort(indices, mat->nonzeros, sizeof(COOMatrixIndex), stable_row_cmp);
+    // Sort by rows first, then by columns second.
+    qsort(indices, mat->nonzeros, sizeof(COOMatrixIndex), row_then_col_cmp);
     // Unpack indices
     unpack_indices(mat, indices);
     free(indices);
@@ -172,10 +156,8 @@ void COOMatrix_sort_by_col(COOMatrix* mat) {
     COOMatrixIndex* indices = 
         (COOMatrixIndex*) malloc(mat->nonzeros * sizeof(COOMatrixIndex));
     pack_indices(mat, indices);
-    // Sort by rows first.  Allowed to be unstable
-    qsort(indices, mat->nonzeros, sizeof(COOMatrixIndex), unstable_row_cmp);
-    // Sort by columns second.  Must be stable
-    qsort(indices, mat->nonzeros, sizeof(COOMatrixIndex), stable_col_cmp);
+    // Sort by columns first, then by rows second.
+    qsort(indices, mat->nonzeros, sizeof(COOMatrixIndex), col_then_row_cmp);
     // Unpack indices
     unpack_indices(mat, indices);
     free(indices);
