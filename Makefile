@@ -38,9 +38,10 @@ INC_DIR := inc
 LIB_DIR := lib
 OBJ_DIR := obj
 BIN_DIR := bin
+TEST_DIR := test
 
 # File globs
-SRCS := $(filter-out $(SRC_DIR)/$(TEST_SRC),$(wildcard $(SRC_DIR)/*$(SRC_EXT)))
+SRCS := $(wildcard $(SRC_DIR)/*$(SRC_EXT))
 INCS := $(wildcard $(INC_DIR)/*$(INC_EXT))
 OBJS := $(SRCS:$(SRC_DIR)/%$(SRC_EXT)=$(OBJ_DIR)/%$(OBJ_EXT))
 
@@ -101,8 +102,8 @@ compile_commands.json compile_commands:
 	bear -- make
 
 # Build executable linking library
-$(TEST): $(SRC_DIR)/test.c $(LIB) $(INCS)
-	$(CC) $(CFLAGS) $< -o $@ -I$(INC_DIR) -L$(LIB_DIR) -l$(LIBNAME) $(addprefix -l,$(EXT_LIBS))
+$(TEST): $(TEST_DIR)/test.c $(LIB) $(INCS)
+	$(CC) $(CFLAGS) $< -o $@ -Wno-unused-function -I$(INC_DIR) -L$(LIB_DIR) -l$(LIBNAME) $(addprefix -l,$(EXT_LIBS))
 
 # Build library from object files
 $(LIB): $(OBJS)
