@@ -132,7 +132,7 @@ void Vector_axby(
         fflush(stderr);
         exit(1);
     }
-    for (size_t i = 0; i < x->length; i++) {
+    for (idx_t i = 0; i < x->length; i++) {
         result->array[i] = a * x->array[i] + b * y->array[i];
     }
 }

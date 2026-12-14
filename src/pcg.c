@@ -33,7 +33,7 @@ static void compute_residual(
     Vector* result
 ) {
     matrix->matvec(matrix, soln, result);
-    for (size_t i = 0; i < result->length; i++) {
+    for (idx_t i = 0; i < result->length; i++) {
         result->array[i] = rhs->array[i] - result->array[i];
     }
 }

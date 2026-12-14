@@ -39,25 +39,25 @@ fp_t error_norm(const Vector* v_1, const Vector* v_2) {
     return result;
 }
 
-void print_idx_t_array(const idx_t* array, const size_t size) {
+void print_idx_t_array(const idx_t* array, const idx_t size) {
     printf("< ");
     if (size == 0) {
         printf(">\n");
         return;
     }
-    for (size_t i = 0; i < size - 1; i++) {
+    for (idx_t i = 0; i < size - 1; i++) {
         printf("%zu, ", array[i]);
     }
     printf("%zu >\n", array[size - 1]);
 }
 
-void print_fp_t_array(const fp_t* array, const size_t size) {
+void print_fp_t_array(const fp_t* array, const idx_t size) {
     printf("< ");
     if (size == 0) {
         printf(">\n");
         return;
     }
-    for (size_t i = 0; i < size - 1; i++) {
+    for (idx_t i = 0; i < size - 1; i++) {
         printf("%.15f, ", array[i]);
     }
     printf("%.15f >\n", array[size - 1]);
