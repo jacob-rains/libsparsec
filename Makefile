@@ -16,6 +16,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 LIBNAME := sparsec
 TEST_SRC := test.c
+INSTALL_PREFIX ?= /usr/local/
 
 # Compiler definitions
 CC := gcc
@@ -45,8 +46,12 @@ SRCS := $(wildcard $(SRC_DIR)/*$(SRC_EXT))
 INCS := $(wildcard $(INC_DIR)/*$(INC_EXT))
 OBJS := $(SRCS:$(SRC_DIR)/%$(SRC_EXT)=$(OBJ_DIR)/%$(OBJ_EXT))
 
+# Install file basenames
+LIB_FILE := lib$(LIBNAME)$(LIB_EXT)
+INC_FILES := $(INCS:$(INC_DIR)/%=%)
+
 # Library target
-LIB := $(LIB_DIR)/lib$(LIBNAME)$(LIB_EXT)
+LIB := $(LIB_DIR)/$(LIB_FILE)
 
 # Test target
 TEST := $(BIN_DIR)/test
@@ -58,6 +63,18 @@ build: build-lib build-test
 # Build all and make compile_commands
 all: compile_commands.json
 .PHONY: all
+
+# Install library
+install: $(LIB)
+	cp $(INCS) $(INSTALL_PREFIX)/include
+	cp $(LIB) $(INSTALL_PREFIX)/lib/$(LIB_FILE)
+.PHONY: install
+
+# Uninstall library
+uninstall:
+	rm -f $(addprefix $(INSTALL_PREFIX)/include/,$(INC_FILES))
+	rm -f $(INSTALL_PREFIX)/lib/$(LIB_FILE)
+.PHONY: uninstall
 
 # Executable target
 build-test: $(TEST)
@@ -100,6 +117,10 @@ format:
 compile_commands.json compile_commands:
 	@make clean
 	bear -- make
+
+dmsg:
+	$(info $(INCS:$(INC_DIR)/%=%))
+.PHONY: dmsg
 
 # Build executable linking library
 $(TEST): $(TEST_DIR)/test.c $(LIB) $(INCS)
