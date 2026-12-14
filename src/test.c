@@ -571,6 +571,91 @@ TestResult test_coo_to_csc() {
     return PASS;
 }
 
+TestResult test_csr_to_csc() {
+    printf("test_csr_to_csc()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t nnz = 44;
+
+    CSRMatrix csr_mat = CSRMatrix_init(nrows, ncols, nnz);
+    // [[                 52  43     -77        ]
+    //  [ 71  58          18  86  2             ]
+    //  [                -63 -66      95        ]
+    //  [        -97     -81      93  15        ]
+    //  [                 56     -13            ]
+    //  [     97  13                            ]
+    //  [                         77            ]
+    //  [-63   9              33                ]
+    //  [-66             -18   3     -45        ]
+    //  [ 78 -38           5      21            ]
+    //  [                     19  8   92        ]
+    //  [                -97 -7   4    9        ]
+    //  [-32                  36  72  52        ]
+    //  [                -21  95                ]
+    //  [                                       ]]
+    const idx_t mat_rows[] = { 0, 3, 8, 11, 15, 17, 19, 20, 23, 27, 31, 34, 38, 42, 44, 44 };
+    const idx_t mat_cols[] = { 4, 5, 7, 0, 1, 4, 5, 6, 4, 5, 7, 2, 4, 6, 7, 4, 6, 1, 2, 6, 0, 1, 5, 0, 4, 5, 7, 0, 1, 4, 6, 5, 6, 7, 4, 5, 6, 7, 0, 5, 6, 7, 4, 5 };
+    const fp_t mat_data[] = { 52, 43, -77, 71, 58, 18, 86, 20, -63, -66, 95, -97, -81, 93, 15, 56, -13, 97, 13, 77, -63, 9, 33, -66, -18, 3, -45, 78, -38, 5, 21, 19, 80, 92, -97, -70, 40, 9, -32, 36, 72, 52, -21, 95 };
+    CSRMatrix_set_row_ptrs(&csr_mat, mat_rows, nrows + 1);
+    CSRMatrix_set_col_idx(&csr_mat, mat_cols, nnz);
+    CSRMatrix_set_data(&csr_mat, mat_data, nnz);
+    CSCMatrix csc_mat = CSR_to_CSC(&csr_mat);
+    CSRMatrix_free(&csr_mat);
+
+    const idx_t true_csc_rows[] = { 1, 7, 8, 9, 12, 1, 5, 7, 9, 3, 5, 0, 1, 2, 3, 4, 8, 9, 11, 13, 0, 1, 2, 7, 8, 10, 11, 12, 13, 1, 3, 4, 6, 9, 10, 11, 12, 0, 2, 3, 8, 10, 11, 12 };
+    const idx_t true_csc_cols[] = { 0, 5, 9, 11, 11, 20, 29, 37, 44, 44, 44 };
+    const fp_t true_csc_data[] = { 71, -63, -66, 78, -32, 58, 97, 9, -38, -97, 13, 52, 18, -63, -81, 56, -18, 5, -97, -21, 43, 86, -66, 33, 3, 19, -70, 36, 95, 20, 93, -13, 77, 21, 80, 40, 72, -77, 95, 15, -45, 92, 9, 52 };
+
+    if (memcmp(csc_mat.row_idx, true_csc_rows, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(csc_mat.col_ptrs, true_csc_cols, (ncols + 1) * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(csc_mat.data, true_csc_data, nnz * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+
+    CSCMatrix_free(&csc_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
+TestResult test_csc_to_csr() {
+    printf("test_csc_to_csr()\n");
+    idx_t nrows = 10;
+    idx_t ncols = 15;
+    idx_t nnz = 52;
+
+    CSCMatrix csc_mat = CSCMatrix_init(nrows, ncols, nnz);
+    // [[ 76              61 -62                  98      18        ]
+    //  [        -13          88          79  34 -82  78            ]
+    //  [-11  15 -54          49      -3                 -52        ]
+    //  [        -81      62  54         -37  23          45        ]
+    //  [    -74              72                  -6 -56            ]
+    //  [         38      25     -4  -85      98     -46 -21        ]
+    //  [         78      93     -35 -95  3                         ]
+    //  [         93             -87 -47 -53     -88                ]
+    //  [  4 -59             -96 -67 -47  42 -57     -32            ]
+    //  [                                                           ]]
+    const idx_t mat_rows[] = { 0, 2, 8, 2, 4, 8, 1, 2, 3, 5, 6, 7, 0, 3, 5, 6, 0, 1, 2, 3, 4, 8, 5, 6, 7, 8, 2, 5, 6, 7, 8, 1, 3, 6, 7, 8, 1, 3, 5, 8, 0, 1, 4, 7, 1, 4, 5, 8, 0, 2, 3, 5 };
+    const idx_t mat_cols[] = { 0, 3, 6, 12, 12, 16, 22, 26, 31, 36, 40, 44, 48, 52, 52, 52 };
+    const fp_t mat_data[] = { 76, -11, 4, 15, -74, -59, -13, -54, -81, 38, 78, 93, 61, 62, 25, 93, -62, 88, 49, 54, 72, -96, -40, -35, -87, -67, -3, -85, -95, -47, -47, 79, -37, 30, -53, 42, 34, 23, 98, -57, 98, -82, -6, -88, 78, -56, -46, -32, 18, -52, 45, -21 };
+    CSCMatrix_set_row_idx(&csc_mat, mat_rows, nnz);
+    CSCMatrix_set_col_ptrs(&csc_mat, mat_cols, ncols + 1);
+    CSCMatrix_set_data(&csc_mat, mat_data, nnz);
+    CSRMatrix csr_mat = CSC_to_CSR(&csc_mat);
+    CSCMatrix_free(&csc_mat);
+
+    const idx_t true_csr_rows[] = { 0, 5, 11, 17, 23, 27, 34, 39, 44, 52, 52 };
+    const idx_t true_csr_cols[] = { 0, 4, 5, 10, 12, 2, 5, 8, 9, 10, 11, 0, 1, 2, 5, 7, 12, 2, 4, 5, 8, 9, 12, 1, 5, 10, 11, 2, 4, 6, 7, 9, 11, 12, 2, 4, 6, 7, 8, 2, 6, 7, 8, 10, 0, 1, 5, 6, 7, 8, 9, 11 };
+    const fp_t true_csr_data[] = { 76, 61, -62, 98, 18, -13, 88, 79, 34, -82, 78, -11, 15, -54, 49, -3, -52, -81, 62, 54, -37, 23, 45, -74, 72, -6, -56, 38, 25, -40, -85, 98, -46, -21, 78, 93, -35, -95, 30, 93, -87, -47, -53, -88, 4, -59, -96, -67, -47, 42, -57, -32 };
+
+    if (memcmp(csr_mat.row_ptrs, true_csr_rows, (nrows + 1) * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(csr_mat.col_idx, true_csr_cols, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(csr_mat.data, true_csr_data, nnz * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+
+    CSRMatrix_free(&csr_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
 TestResult test_coo_sort_row() {
     printf("test_coo_sort_row()\n");
     idx_t nrows = 15;
@@ -1735,6 +1820,8 @@ int main() {
         test_coo_to_csr,
         test_csc_to_coo,
         test_coo_to_csc,
+        test_csr_to_csc,
+        test_csc_to_csr,
         test_coo_sort_row,
         test_coo_sort_col,
         test_jacobi_preconditioner,
