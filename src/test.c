@@ -387,33 +387,38 @@ TestResult test_cscmatrix_get() {
 
 TestResult test_csr_to_coo() {
     printf("test_csr_to_coo()\n");
-    idx_t nrows = 8;
-    idx_t ncols = 6;
-    idx_t nnz = 7;
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t nnz = 24;
 
     CSRMatrix csr_mat = CSRMatrix_init(nrows, ncols, nnz);
-    //      0  1  2  3  4  5
-    // 0: [ 1     |  3      ]
-    // 1: [    2  |         ]
-    // 2: [-------+---------] // Intentional blank line
-    // 3: [       | -1      ]
-    // 4: [       |     3   ]
-    // 5: [       |     9  3]
-    // 6: [-------+---------] // Intentional blank bottom lines
-    // 7: [-------+---------]
-    //            ^ Intentional blank column
-    const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
-    const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
-    const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+    // [[                 52  43     -77        ]
+    //  [ 71              18      2             ]
+    //  [                -63          95        ]
+    //  [        -97     -81      93            ]
+    //  [                        -13            ]
+    //  [     97  13                            ]
+    //  [                                       ]
+    //  [                                       ]
+    //  [                -18                    ]
+    //  [ 78 -38                  21            ]
+    //  [                     19      92        ]
+    //  [                                       ]
+    //  [-32                      72  52        ]
+    //  [                -21                    ]
+    //  [                                       ]]
+    const idx_t mat_rows[] = { 0, 3, 6, 8, 11, 12, 14, 14, 14, 15, 18, 20, 20, 23, 24, 24 };
+    const idx_t mat_cols[] = { 4, 5, 7, 0, 4, 6, 4, 7, 2, 4, 6, 6, 1, 2, 4, 0, 1, 6, 5, 7, 0, 6, 7, 4 };
+    const fp_t mat_data[] = { 52, 43, -77, 71, 18, 20, -63, 95, -97, -81, 93, -13, 97, 13, -18, 78, -38, 21, 19, 92, -32, 72, 52, -21 };
     CSRMatrix_set_row_ptrs(&csr_mat, mat_rows, nrows + 1);
     CSRMatrix_set_col_idx(&csr_mat, mat_cols, nnz);
     CSRMatrix_set_data(&csr_mat, mat_data, nnz);
     COOMatrix coo_mat = CSR_to_COO(&csr_mat);
     CSRMatrix_free(&csr_mat);
 
-    const idx_t true_coo_rows[] = { 0, 0, 1, 3, 4, 5, 5 };
-    const idx_t true_coo_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
-    const fp_t true_coo_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+    const idx_t true_coo_rows[] = { 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 4, 5, 5, 8, 9, 9, 9, 10, 10, 12, 12, 12, 13 };
+    const idx_t true_coo_cols[] = { 4, 5, 7, 0, 4, 6, 4, 7, 2, 4, 6, 6, 1, 2, 4, 0, 1, 6, 5, 7, 0, 6, 7, 4 };
+    const fp_t true_coo_data[] = { 52, 43, -77, 71, 18, 20, -63, 95, -97, -81, 93, -13, 97, 13, -18, 78, -38, 21, 19, 92, -32, 72, 52, -21 };
 
     if (memcmp(coo_mat.row_idx, true_coo_rows, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
     if (memcmp(coo_mat.col_idx, true_coo_cols, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
@@ -426,32 +431,33 @@ TestResult test_csr_to_coo() {
 
 TestResult test_csc_to_coo() {
     printf("test_csc_to_coo()\n");
-    idx_t nrows = 7;
-    idx_t ncols = 8;
-    idx_t nnz = 7;
+    idx_t nrows = 10;
+    idx_t ncols = 15;
+    idx_t nnz = 31;
 
     CSCMatrix csc_mat = CSCMatrix_init(nrows, ncols, nnz);
-    //      0  1  2  3  4  5  6  7
-    // 0: [ 1     |  3        |  |]
-    // 1: [    2  |           |  |]
-    // 2: [-------+-----------+--+] // Intentional blank line
-    // 3: [       | -1        |  |]
-    // 4: [       |     3     |  |]
-    // 5: [       |     9  3  |  |]
-    // 6: [-------+-----------+--+] // Intentional blank bottom line
-    //            ^           ^  ^ Intentional blank columns
-    const idx_t mat_rows[] = { 0, 1, 0, 3, 4, 5, 5 };
-    const idx_t mat_cols[] = { 0, 1, 2, 2, 4, 6, 7, 7, 7 };
-    const fp_t mat_data[] = { 1, 2, 3, -1, 3, 9, 3 };
+    // [[ 76                 -62                  98                ]
+    //  [        -13                      79          78            ]
+    //  [        -54          49      -3                 -52        ]
+    //  [                 62             -37  23                    ]
+    //  [    -74              72                  -6                ]
+    //  [         38                 -85      98     -46 -21        ]
+    //  [                 93     -35      3                         ]
+    //  [         93                             -88                ]
+    //  [  4 -59                     -47  42         -32            ]
+    //  [                                                           ]]
+    const idx_t mat_rows[] = { 0, 8, 4, 8, 1, 2, 5, 7, 3, 6, 0, 2, 4, 6, 2, 5, 8, 1, 3, 6, 8, 3, 5, 0, 4, 7, 1, 5, 8, 2, 5 };
+    const idx_t mat_cols[] = { 0, 2, 4, 8, 8, 10, 13, 14, 17, 21, 23, 26, 29, 31, 31, 31 };
+    const fp_t mat_data[] = { 76, 4, -74, -59, -13, -54, 38, 93, 62, 93, -62, 49, 72, -35, -3, -85, -47, 79, -37, 30, 42, 23, 98, 98, -6, -88, 78, -46, -32, -52, -21 };
     CSCMatrix_set_row_idx(&csc_mat, mat_rows, nnz);
     CSCMatrix_set_col_ptrs(&csc_mat, mat_cols, ncols + 1);
     CSCMatrix_set_data(&csc_mat, mat_data, nnz);
     COOMatrix coo_mat = CSC_to_COO(&csc_mat);
     CSCMatrix_free(&csc_mat);
 
-    const idx_t true_coo_rows[] = { 0, 1, 0, 3, 4, 5, 5 };
-    const idx_t true_coo_cols[] = { 0, 1, 3, 3, 4, 4, 5 };
-    const fp_t true_coo_data[] = { 1, 2, 3, -1, 3, 9, 3 };
+    const idx_t true_coo_rows[] = { 0, 8, 4, 8, 1, 2, 5, 7, 3, 6, 0, 2, 4, 6, 2, 5, 8, 1, 3, 6, 8, 3, 5, 0, 4, 7, 1, 5, 8, 2, 5 };
+    const idx_t true_coo_cols[] = { 0, 0, 1, 1, 2, 2, 2, 2, 4, 4, 5, 5, 5, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12 };
+    const fp_t true_coo_data[] = { 76, 4, -74, -59, -13, -54, 38, 93, 62, 93, -62, 49, 72, -35, -3, -85, -47, 79, -37, 30, 42, 23, 98, 98, -6, -88, 78, -46, -32, -52, -21 };
 
     if (memcmp(coo_mat.row_idx, true_coo_rows, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
     if (memcmp(coo_mat.col_idx, true_coo_cols, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
