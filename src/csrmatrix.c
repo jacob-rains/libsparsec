@@ -92,7 +92,7 @@ void CSRMatrix_set_data(
         fflush(stderr);
         exit(1);
     }
-    memcpy(mat->data, data, size * sizeof(idx_t));
+    memcpy(mat->data, data, size * sizeof(fp_t));
 }
 
 void CSRMatrix_free(CSRMatrix* mat) {
