@@ -1843,11 +1843,13 @@ int main() {
     };
 
     size_t num_errors = 0;
+    size_t num_tests = sizeof(tests) / sizeof(test_fn);
 
-    for (size_t test_i = 0; test_i < sizeof(tests) / sizeof(test_fn); test_i++) {
+    for (size_t test_i = 0; test_i < num_tests; test_i++) {
         num_errors += tests[test_i]();
     }
 
+    printf(ANSI_COLOR_GREEN "\n%zu passed.\n" ANSI_COLOR_RESET, num_tests - num_errors);
     printf((num_errors) ? ANSI_COLOR_RED "%zu errors.\n" ANSI_COLOR_RESET
                         : ANSI_COLOR_GREEN "%zu errors.\n" ANSI_COLOR_RESET, num_errors);
 
