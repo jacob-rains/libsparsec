@@ -468,6 +468,96 @@ TestResult test_csc_to_coo() {
     return PASS;
 }
 
+TestResult test_coo_sort_row() {
+    printf("test_coo_sort_row()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t nnz = 24;
+
+    COOMatrix coo_mat = COOMatrix_init(nrows, ncols, nnz);
+    // [[                 52  43     -77        ]
+    //  [ 71              18      2             ]
+    //  [                -63          95        ]
+    //  [        -97     -81      93            ]
+    //  [                        -13            ]
+    //  [     97  13                            ]
+    //  [                                       ]
+    //  [                                       ]
+    //  [                -18                    ]
+    //  [ 78 -38                  21            ]
+    //  [                     19      92        ]
+    //  [                                       ]
+    //  [-32                      72  52        ]
+    //  [                -21                    ]
+    //  [                                       ]]
+    const idx_t mat_rows[] = { 1, 5, 12, 0, 0, 2, 9, 9, 8, 10, 1, 5, 12, 1, 0, 4, 3, 3, 2, 10, 12, 9, 13, 3 };
+    const idx_t mat_cols[] = { 4, 1, 0, 4, 5, 7, 6, 1, 4, 5, 0, 2, 6, 6, 7, 6, 2, 6, 4, 7, 7, 0, 4, 4 };
+    const fp_t mat_data[] = { 18, 97, -32, 52, 43, 95, 21, -38, -18, 19, 71, 13, 72, 20, -77, -13, -97, 93, -63, 92, 52, 78, -21, -81 };
+    COOMatrix_set_row_idx(&coo_mat, mat_rows, nnz);
+    COOMatrix_set_col_idx(&coo_mat, mat_cols, nnz);
+    COOMatrix_set_data(&coo_mat, mat_data, nnz);
+
+    COOMatrix_sort_by_row(&coo_mat);
+
+    const idx_t sorted_coo_rows[] = { 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 4, 5, 5, 8, 9, 9, 9, 10, 10, 12, 12, 12, 13 };
+    const idx_t sorted_coo_cols[] = { 4, 5, 7, 0, 4, 6, 4, 7, 2, 4, 6, 6, 1, 2, 4, 0, 1, 6, 5, 7, 0, 6, 7, 4 };
+    const fp_t sorted_coo_data[] = { 52, 43, -77, 71, 18, 20, -63, 95, -97, -81, 93, -13, 97, 13, -18, 78, -38, 21, 19, 92, -32, 72, 52, -21 };
+
+    if (memcmp(coo_mat.row_idx, sorted_coo_rows, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(coo_mat.col_idx, sorted_coo_cols, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(coo_mat.data, sorted_coo_data, nnz * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+
+    COOMatrix_free(&coo_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
+TestResult test_coo_sort_col() {
+    printf("test_coo_sort_col()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t nnz = 24;
+
+    COOMatrix coo_mat = COOMatrix_init(nrows, ncols, nnz);
+    // [[                 52  43     -77        ]
+    //  [ 71              18      2             ]
+    //  [                -63          95        ]
+    //  [        -97     -81      93            ]
+    //  [                        -13            ]
+    //  [     97  13                            ]
+    //  [                                       ]
+    //  [                                       ]
+    //  [                -18                    ]
+    //  [ 78 -38                  21            ]
+    //  [                     19      92        ]
+    //  [                                       ]
+    //  [-32                      72  52        ]
+    //  [                -21                    ]
+    //  [                                       ]]
+    const idx_t mat_rows[] = { 1, 5, 12, 0, 0, 2, 9, 9, 8, 10, 1, 5, 12, 1, 0, 4, 3, 3, 2, 10, 12, 9, 13, 3 };
+    const idx_t mat_cols[] = { 4, 1, 0, 4, 5, 7, 6, 1, 4, 5, 0, 2, 6, 6, 7, 6, 2, 6, 4, 7, 7, 0, 4, 4 };
+    const fp_t mat_data[] = { 18, 97, -32, 52, 43, 95, 21, -38, -18, 19, 71, 13, 72, 20, -77, -13, -97, 93, -63, 92, 52, 78, -21, -81 };
+    COOMatrix_set_row_idx(&coo_mat, mat_rows, nnz);
+    COOMatrix_set_col_idx(&coo_mat, mat_cols, nnz);
+    COOMatrix_set_data(&coo_mat, mat_data, nnz);
+
+    COOMatrix_sort_by_col(&coo_mat);
+
+    const idx_t sorted_coo_rows[] = { 1, 9, 12, 5, 9, 3, 5, 0, 1, 2, 3, 8, 13, 0, 10, 1, 3, 4, 9, 12, 0, 2, 10, 12 };
+    const idx_t sorted_coo_cols[] = { 0, 0, 0, 1, 1, 2, 2, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 6, 6, 6, 7, 7, 7, 7 };
+    const fp_t sorted_coo_data[] = { 71, 78, -32, 97, -38, -97, 13, 52, 18, -63, -81, -18, -21, 43, 19, 20, 93, -13, 21, 72, -77, 95, 92, 52 };
+
+    if (memcmp(coo_mat.row_idx, sorted_coo_rows, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(coo_mat.col_idx, sorted_coo_cols, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(coo_mat.data, sorted_coo_data, nnz * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+
+    COOMatrix_free(&coo_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
 TestResult test_jacobi_preconditioner() {
     printf("test_jacobi_preconditioner()\n");
     idx_t nrows = 6;
@@ -1480,6 +1570,8 @@ int main() {
         test_coomatrix_get,
         test_csr_to_coo,
         test_csc_to_coo,
+        test_coo_sort_row,
+        test_coo_sort_col,
         test_jacobi_preconditioner,
         test_coomatrix_meta,
         test_coomatrix_interface,
