@@ -101,6 +101,15 @@ typedef struct {
     fp_t data;
 } COOMatrixIndex;
 
+static inline int compare_idx(const idx_t a, const idx_t b) {
+    // > so smallest first
+    if (a > b)
+        return 1;
+    if (a < b)
+        return -1;
+    return 0;
+}
+
 static inline void pack_indices(const COOMatrix* mat, COOMatrixIndex* indices) {
     for (idx_t idx = 0; idx < mat->nonzeros; idx++) {
         indices[idx].row = mat->row_idx[idx];
@@ -122,9 +131,8 @@ static int row_then_col_cmp(const void* a, const void* b) {
     const COOMatrixIndex* idx_b = (const COOMatrixIndex*) b;
     // Stabilize by column
     if (idx_a->row == idx_b->row)
-        return idx_a->col > idx_b->col;
-    // > so smallest first
-    return idx_a->row > idx_b->row;
+        return compare_idx(idx_a->col, idx_b->col);
+    return compare_idx(idx_a->row, idx_b->row);
 }
 
 static int col_then_row_cmp(const void* a, const void* b) {
@@ -132,9 +140,8 @@ static int col_then_row_cmp(const void* a, const void* b) {
     const COOMatrixIndex* idx_b = (const COOMatrixIndex*) b;
     // Stabilize by row
     if (idx_a->col == idx_b->col)
-        return idx_a->row > idx_b->row;
-    // > so smallest first
-    return idx_a->col > idx_b->col;
+        return compare_idx(idx_a->row, idx_b->row);
+    return compare_idx(idx_a->col, idx_b->col);
 }
 
 // Sorts COOMatrix arrays by row index, in increasing order.
