@@ -15,8 +15,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
-#ifndef PRECONDITIONERS_H_
-#define PRECONDITIONERS_H_
+#ifndef SPARSEC_PRECONDITIONERS_H_
+#define SPARSEC_PRECONDITIONERS_H_
 
 #include "sparsec_sparsematrix.h"
 
@@ -81,4 +81,4 @@ extern void JacobiPreconditioner_free(JacobiPreconditioner* precon);
 
 extern Preconditioner JacobiPreconditioner_preconditioner(JacobiPreconditioner* self);
 
-#endif // PRECONDITIONERS_H_
+#endif // SPARSEC_PRECONDITIONERS_H_

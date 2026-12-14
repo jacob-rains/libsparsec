@@ -15,8 +15,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
-#ifndef SPARSE_MATRIX_H_
-#define SPARSE_MATRIX_H_
+#ifndef SPARSEC_SPARSE_MATRIX_H_
+#define SPARSEC_SPARSE_MATRIX_H_
 
 #include <stddef.h>
 
@@ -218,4 +218,4 @@ extern CSCMatrix CSR_to_CSC(const CSRMatrix* mat);
 // Converts CSCMatrix to CSRMatrix (does not free existing CSCMatrix)
 extern CSRMatrix CSC_to_CSR(const CSCMatrix* mat);
 
-#endif // SPARSE_MATRIX_H_
+#endif // SPARSEC_SPARSE_MATRIX_H_

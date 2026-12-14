@@ -14,8 +14,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
-#ifndef SOLVERS_H_
-#define SOLVERS_H_
+#ifndef SPARSEC_SOLVERS_H_
+#define SPARSEC_SOLVERS_H_
 
 #include <stdbool.h>
 #include "sparsec_preconditioners.h"
@@ -130,4 +130,4 @@ extern PBiCGStab PBiCGStab_init(const PBiCGStabOptions options);
 
 extern Solver PBiCGStab_solver(PBiCGStab* self);
 
-#endif // SOLVERS_H_
+#endif // SPARSEC_SOLVERS_H_
