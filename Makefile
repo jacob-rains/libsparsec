@@ -123,7 +123,7 @@ dmsg:
 .PHONY: dmsg
 
 # Build executable linking library
-$(TEST): $(TEST_DIR)/test.c $(LIB) $(INCS)
+$(TEST): $(TEST_DIR)/test.c $(wildcard $(TEST_DIR)/*.c) $(wildcard $(TEST_DIR)/*.h) $(LIB) $(INCS)
 	$(CC) $(CFLAGS) $< -o $@ -Wno-unused-function -I$(INC_DIR) -L$(LIB_DIR) -l$(LIBNAME) $(addprefix -l,$(EXT_LIBS))
 
 # Build library from object files
