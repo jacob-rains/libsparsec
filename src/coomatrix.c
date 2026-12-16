@@ -33,7 +33,7 @@ COOMatrix COOMatrix_init(
 
         .row_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
         .col_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
-        .data = (fp_t*) malloc(sizeof(fp_t) * nnz),
+        .data = (fp_t*) malloc(nnz * sizeof(fp_t)),
 
         .sparse_matrix = COOMatrix_sparse_matrix
     };
@@ -212,6 +212,12 @@ fp_t COOMatrix_get(const void* ptr, const idx_t row, const idx_t col) {
     return 0;
 }
 
+fp_t COOMatrix_compression_ratio(const void* ptr) {
+    const COOMatrix* self = (COOMatrix*) ptr;
+    return (3 * ((fp_t) self->nonzeros)) 
+        / (((fp_t) self->nrows) * ((fp_t) self->ncols));
+}
+
 MatvecError COOMatrix_matvec(
     const void* ptr,
     const Vector* in_vec,
@@ -252,6 +258,7 @@ SparseMatrix COOMatrix_sparse_matrix(const COOMatrix* self) {
         .ncols_impl = COOMatrix_ncols,
         .nnz_impl = COOMatrix_nnz,
         .get_impl = COOMatrix_get,
+        .compression_ratio_impl = COOMatrix_compression_ratio,
         .matvec_impl = COOMatrix_matvec,
         .transpose_matvec_impl = COOMatrix_transpose_matvec
     };

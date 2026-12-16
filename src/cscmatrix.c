@@ -33,7 +33,7 @@ CSCMatrix CSCMatrix_init(
 
         .row_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
         .col_ptrs = (idx_t*) calloc(ncols + 1, sizeof(idx_t)),
-        .data = (fp_t*) malloc(sizeof(fp_t) * nnz),
+        .data = (fp_t*) malloc(nnz * sizeof(fp_t)),
 
         .sparse_matrix = CSCMatrix_sparse_matrix
     };
@@ -152,6 +152,12 @@ fp_t CSCMatrix_get(const void* ptr, const idx_t row, const idx_t col) {
     return 0;
 }
 
+fp_t CSCMatrix_compression_ratio(const void* ptr) {
+    const CSCMatrix* self = (CSCMatrix*) ptr;
+    return (2 * ((fp_t) self->nonzeros) + ((fp_t) self->ncols) + 1)
+        / (((fp_t) self->nrows) * ((fp_t) self->ncols));
+}
+
 MatvecError CSCMatrix_matvec(
     const void* ptr,
     const Vector* in_vec,
@@ -196,6 +202,7 @@ SparseMatrix CSCMatrix_sparse_matrix(const CSCMatrix* self) {
         .ncols_impl = CSCMatrix_ncols,
         .nnz_impl = CSCMatrix_nnz,
         .get_impl = CSCMatrix_get,
+        .compression_ratio_impl = CSCMatrix_compression_ratio,
         .matvec_impl = CSCMatrix_matvec,
         .transpose_matvec_impl = CSCMatrix_transpose_matvec
     };

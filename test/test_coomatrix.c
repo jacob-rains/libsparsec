@@ -89,6 +89,23 @@ TestResult test_coomatrix_get() {
     return PASS;
 }
 
+TestResult test_coomatrix_compression_ratio() {
+    printf("test_coomatrix_compression_ratio()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t nnz = 24;
+
+    COOMatrix coo_mat = COOMatrix_init(nrows, ncols, nnz);
+    SparseMatrix sp_mat = coo_mat.sparse_matrix(&coo_mat);
+
+    if (sp_mat.compression_ratio(&sp_mat) != 72.0 / 150.0) return fail_test(__LINE__);
+
+    COOMatrix_free(&coo_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
 TestResult test_coo_sort_row() {
     printf("test_coo_sort_row()\n");
     idx_t nrows = 15;

@@ -103,6 +103,23 @@ TestResult test_cscmatrix_get() {
     return PASS;
 }
 
+TestResult test_cscmatrix_compression_ratio() {
+    printf("test_cscmatrix_compression_ratio()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t nnz = 24;
+
+    CSCMatrix csc_mat = CSCMatrix_init(nrows, ncols, nnz);
+    SparseMatrix sp_mat = csc_mat.sparse_matrix(&csc_mat);
+
+    if (sp_mat.compression_ratio(&sp_mat) != 59.0 / 150.0) return fail_test(__LINE__);
+
+    CSCMatrix_free(&csc_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
 TestResult test_cscmatrix_matvecs() {
     printf("test_cscmatrix_matvecs()\n");
     idx_t nrows = 8;

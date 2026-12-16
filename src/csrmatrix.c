@@ -33,7 +33,7 @@ CSRMatrix CSRMatrix_init(
 
         .row_ptrs = (idx_t*) calloc(nrows + 1, sizeof(idx_t)),
         .col_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
-        .data = (fp_t*) malloc(sizeof(fp_t) * nnz),
+        .data = (fp_t*) malloc(nnz * sizeof(fp_t)),
 
         .sparse_matrix = CSRMatrix_sparse_matrix
     };
@@ -152,6 +152,12 @@ fp_t CSRMatrix_get(const void* ptr, const idx_t row, const idx_t col) {
     return 0;
 }
 
+fp_t CSRMatrix_compression_ratio(const void* ptr) {
+    const CSRMatrix* self = (CSRMatrix*) ptr;
+    return (2 * ((fp_t) self->nonzeros) + ((fp_t) self->nrows) + 1)
+        / (((fp_t) self->nrows) * ((fp_t) self->ncols));
+}
+
 MatvecError CSRMatrix_matvec(
     const void* ptr,
     const Vector* in_vec,
@@ -196,6 +202,7 @@ SparseMatrix CSRMatrix_sparse_matrix(const CSRMatrix* self) {
         .ncols_impl = CSRMatrix_ncols,
         .nnz_impl = CSRMatrix_nnz,
         .get_impl = CSRMatrix_get,
+        .compression_ratio_impl = CSRMatrix_compression_ratio,
         .matvec_impl = CSRMatrix_matvec,
         .transpose_matvec_impl = CSRMatrix_transpose_matvec
     };

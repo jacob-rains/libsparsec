@@ -97,6 +97,23 @@ TestResult test_csrmatrix_get() {
     return PASS;
 }
 
+TestResult test_csrmatrix_compression_ratio() {
+    printf("test_csrmatrix_compression_ratio()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t nnz = 24;
+
+    CSRMatrix csr_mat = CSRMatrix_init(nrows, ncols, nnz);
+    SparseMatrix sp_mat = csr_mat.sparse_matrix(&csr_mat);
+
+    if (sp_mat.compression_ratio(&sp_mat) != 64.0 / 150.0) return fail_test(__LINE__);
+
+    CSRMatrix_free(&csr_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
 TestResult test_csrmatrix_matvecs() {
     printf("test_csrmatrix_matvecs()\n");
     idx_t nrows = 8;

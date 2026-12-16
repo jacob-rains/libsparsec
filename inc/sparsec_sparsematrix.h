@@ -59,6 +59,7 @@ typedef struct {
     idx_t(*ncols_impl)(const void*);
     idx_t(*nnz_impl)(const void*);
     fp_t(*get_impl)(const void*, const idx_t, const idx_t);
+    fp_t(*compression_ratio_impl)(const void*);
     MatvecError(*matvec_impl)(const void*, const Vector*, Vector*);
     MatvecError(*transpose_matvec_impl)(const void*, const Vector*, Vector*);
 } SparseMatrixVTable;
@@ -73,6 +74,7 @@ struct SparseMatrixStruct {
     idx_t(*ncols)(const SparseMatrix* self);
     idx_t(*nnz)(const SparseMatrix* self);
     fp_t(*get)(const SparseMatrix* self, const idx_t row, const idx_t col);
+    fp_t(*compression_ratio)(const SparseMatrix* self);
     MatvecError(*matvec)(const SparseMatrix* self, const Vector* in, Vector* out);
     MatvecError(*transpose_matvec)(const SparseMatrix* self, const Vector* in, Vector* out);
 };
@@ -91,6 +93,10 @@ static inline idx_t SparseMatrix_nnz(const SparseMatrix* self) {
 
 static inline fp_t SparseMatrix_get(const SparseMatrix* self, const idx_t row, const idx_t col) {
     return self->vtable.get_impl(self->vtable.impl_ptr, row, col);
+}
+
+static inline fp_t SparseMatrix_compression_ratio(const SparseMatrix* self) {
+    return self->vtable.compression_ratio_impl(self->vtable.impl_ptr);
 }
 
 static inline MatvecError SparseMatrix_matvec(
@@ -122,6 +128,7 @@ static inline MatvecError SparseMatrix_transpose_matvec(
     .ncols = SparseMatrix_ncols, \
     .nnz = SparseMatrix_nnz, \
     .get = SparseMatrix_get, \
+    .compression_ratio = SparseMatrix_compression_ratio, \
     .matvec = SparseMatrix_matvec, \
     .transpose_matvec = SparseMatrix_transpose_matvec, \
 }
