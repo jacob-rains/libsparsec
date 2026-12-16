@@ -73,9 +73,9 @@ TestResult test_cg_step() {
     if (!are_close(&guess, &true_step_result)) return fail_test(__LINE__);
 
     // Free memory
-    Vector_deinit(&guess);
-    Vector_deinit(&rhs);
-    Vector_deinit(&true_step_result);
+    Vector_free(&guess);
+    Vector_free(&rhs);
+    Vector_free(&true_step_result);
     COOMatrix_free(&mat);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
@@ -143,9 +143,9 @@ TestResult test_cg() {
         result.iterations);
 
     // Free memory
-    Vector_deinit(&guess);
-    Vector_deinit(&rhs);
-    Vector_deinit(&true_solution);
+    Vector_free(&guess);
+    Vector_free(&rhs);
+    Vector_free(&true_solution);
     COOMatrix_free(&mat);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
@@ -214,9 +214,9 @@ TestResult test_pcg_step() {
     if (!are_close(&guess, &true_step_result)) return fail_test(__LINE__);
 
     // Free memory
-    Vector_deinit(&guess);
-    Vector_deinit(&rhs);
-    Vector_deinit(&true_step_result);
+    Vector_free(&guess);
+    Vector_free(&rhs);
+    Vector_free(&true_step_result);
     COOMatrix_free(&mat);
     JacobiPreconditioner_free(&jacobi_precon);
 
@@ -290,9 +290,9 @@ TestResult test_pcg() {
         result.iterations);
 
     // Free memory
-    Vector_deinit(&guess);
-    Vector_deinit(&rhs);
-    Vector_deinit(&true_solution);
+    Vector_free(&guess);
+    Vector_free(&rhs);
+    Vector_free(&true_solution);
     COOMatrix_free(&mat);
     JacobiPreconditioner_free(&jacobi_precon);
 

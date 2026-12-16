@@ -109,11 +109,11 @@ SolverResult BiCG_solve(
         }
     }
 
-    Vector_deinit(&residual);
-    Vector_deinit(&residual_t);
-    Vector_deinit(&search);
-    Vector_deinit(&search_t);
-    Vector_deinit(&work_vector);
+    Vector_free(&residual);
+    Vector_free(&residual_t);
+    Vector_free(&search);
+    Vector_free(&search_t);
+    Vector_free(&work_vector);
 
     return result;
 }

@@ -94,9 +94,9 @@ SolverResult CG_solve(
         }
     }
 
-    Vector_deinit(&residual);
-    Vector_deinit(&search);
-    Vector_deinit(&work_vector);
+    Vector_free(&residual);
+    Vector_free(&search);
+    Vector_free(&work_vector);
 
     return result;
 }
@@ -175,9 +175,9 @@ SolverResult PCG_solve(
         }
     }
 
-    Vector_deinit(&residual);
-    Vector_deinit(&search);
-    Vector_deinit(&work_vector);
+    Vector_free(&residual);
+    Vector_free(&search);
+    Vector_free(&work_vector);
 
     return result;
 }

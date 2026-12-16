@@ -117,11 +117,11 @@ SolverResult BiCGStab_solve(
         }
     }
 
-    Vector_deinit(&residual);
-    Vector_deinit(&residual_0);
-    Vector_deinit(&search);
-    Vector_deinit(&work_vector_1);
-    Vector_deinit(&work_vector_2);
+    Vector_free(&residual);
+    Vector_free(&residual_0);
+    Vector_free(&search);
+    Vector_free(&work_vector_1);
+    Vector_free(&work_vector_2);
 
     return result;
 }
@@ -225,14 +225,14 @@ SolverResult PBiCGStab_solve(
         }
     }
 
-    Vector_deinit(&residual);
-    Vector_deinit(&residual_0);
-    Vector_deinit(&search);
-    Vector_deinit(&work_vector_1);
-    Vector_deinit(&work_vector_2);
-    Vector_deinit(&work_vector_3);
-    Vector_deinit(&work_vector_4);
-    Vector_deinit(&work_vector_5);
+    Vector_free(&residual);
+    Vector_free(&residual_0);
+    Vector_free(&search);
+    Vector_free(&work_vector_1);
+    Vector_free(&work_vector_2);
+    Vector_free(&work_vector_3);
+    Vector_free(&work_vector_4);
+    Vector_free(&work_vector_5);
 
     return result;
 }

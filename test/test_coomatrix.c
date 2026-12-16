@@ -300,12 +300,12 @@ TestResult test_coomatrix_matvecs() {
     if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
     if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
 
-    Vector_deinit(&in_vector);
-    Vector_deinit(&out_vector);
-    Vector_deinit(&out_vector_true);
-    Vector_deinit(&out_vector_transpose_true);
-    Vector_deinit(&in_vector_transpose);
-    Vector_deinit(&out_vector_transpose);
+    Vector_free(&in_vector);
+    Vector_free(&out_vector);
+    Vector_free(&out_vector_true);
+    Vector_free(&out_vector_transpose_true);
+    Vector_free(&in_vector_transpose);
+    Vector_free(&out_vector_transpose);
     COOMatrix_free(&mat);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
@@ -344,10 +344,10 @@ TestResult test_coomatrix_interface() {
     if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
         return fail_test(__LINE__ - 1);
 
-    Vector_deinit(&in_vector_good);
-    Vector_deinit(&in_vector_bad);
-    Vector_deinit(&out_vector_good);
-    Vector_deinit(&out_vector_bad);
+    Vector_free(&in_vector_good);
+    Vector_free(&in_vector_bad);
+    Vector_free(&out_vector_good);
+    Vector_free(&out_vector_bad);
     COOMatrix_free(&mat);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);

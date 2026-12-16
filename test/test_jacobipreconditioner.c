@@ -69,8 +69,8 @@ TestResult test_jacobi_preconditioner() {
     if (!are_close(&in_vec, &true_precon_vec)) return fail_test(__LINE__);
 
     // Free memory
-    Vector_deinit(&in_vec);
-    Vector_deinit(&true_precon_vec);
+    Vector_free(&in_vec);
+    Vector_free(&true_precon_vec);
     JacobiPreconditioner_free(&jacobi_precon);
     CSRMatrix_free(&mat);
 

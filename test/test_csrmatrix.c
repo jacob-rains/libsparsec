@@ -158,12 +158,12 @@ TestResult test_csrmatrix_matvecs() {
     if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
     if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
 
-    Vector_deinit(&in_vector);
-    Vector_deinit(&out_vector);
-    Vector_deinit(&out_vector_true);
-    Vector_deinit(&out_vector_transpose_true);
-    Vector_deinit(&in_vector_transpose);
-    Vector_deinit(&out_vector_transpose);
+    Vector_free(&in_vector);
+    Vector_free(&out_vector);
+    Vector_free(&out_vector_true);
+    Vector_free(&out_vector_transpose_true);
+    Vector_free(&in_vector_transpose);
+    Vector_free(&out_vector_transpose);
     CSRMatrix_free(&mat);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);

@@ -21,7 +21,7 @@ TestResult test_vector_print() {
     Vector vector = Vector_zeros(10);
     Vector_print(&vector);
 
-    Vector_deinit(&vector);
+    Vector_free(&vector);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
     return PASS;
@@ -40,8 +40,8 @@ TestResult test_vector_dot() {
     if (!is_close(true_product, test_product))
         return fail_test(__LINE__ - 1);
 
-    Vector_deinit(&vector_1);
-    Vector_deinit(&vector_2);
+    Vector_free(&vector_1);
+    Vector_free(&vector_2);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
     return PASS;
@@ -57,7 +57,7 @@ TestResult test_vector_norm() {
     if (!is_close(true_norm, test_norm))
         return fail_test(__LINE__ - 1);
 
-    Vector_deinit(&vector);
+    Vector_free(&vector);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
     return PASS;
@@ -86,10 +86,10 @@ TestResult test_vector_axby() {
     if (!are_close(&true_result, &test_result))
         return fail_test(__LINE__ - 1);
 
-    Vector_deinit(&vector_1);
-    Vector_deinit(&vector_2);
-    Vector_deinit(&true_result);
-    Vector_deinit(&test_result);
+    Vector_free(&vector_1);
+    Vector_free(&vector_2);
+    Vector_free(&true_result);
+    Vector_free(&test_result);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
     return PASS;

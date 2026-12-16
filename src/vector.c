@@ -67,7 +67,7 @@ void Vector_copy_Vector(Vector* dest, const Vector* source) {
     memcpy(dest->array, source->array, dest->length * sizeof(fp_t));
 }
 
-void Vector_deinit(Vector* vector) {
+void Vector_free(Vector* vector) {
     if (vector->array != NULL) {
         free(vector->array);
         vector->array = NULL;

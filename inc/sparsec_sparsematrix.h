@@ -32,7 +32,7 @@ extern Vector Vector_empty(const idx_t);
 extern Vector Vector_zeros(const idx_t);
 extern void Vector_copy_array(Vector*, const fp_t*, const idx_t);
 extern void Vector_copy_Vector(Vector*, const Vector*);
-extern void Vector_deinit(Vector*);
+extern void Vector_free(Vector*);
 extern void Vector_print(const Vector*);
 
 extern fp_t Vector_dot(const Vector*, const Vector*);
