@@ -20,7 +20,10 @@
 
 #include <stddef.h>
 
+// TODO: Select better integer types for these (will require adjusting printf
+// formats).
 typedef size_t idx_t;
+typedef ptrdiff_t sidx_t;
 typedef double fp_t;
 
 typedef struct {
@@ -210,6 +213,28 @@ extern void CSCMatrix_free(CSCMatrix* mat);
 
 extern SparseMatrix CSCMatrix_sparse_matrix(const CSCMatrix* self);
 
+struct DIAGMatrixStruct;
+typedef struct DIAGMatrixStruct DIAGMatrix;
+
+struct DIAGMatrixStruct {
+    idx_t ndiags;
+    idx_t nrows;
+    idx_t ncols;
+    idx_t mindim;
+
+    sidx_t* offset;
+    fp_t* data;
+
+    SparseMatrix(*sparse_matrix)(const DIAGMatrix* self);
+};
+
+extern DIAGMatrix DIAGMatrix_init(const idx_t nrows, const idx_t ncols, const idx_t ndiags);
+extern void DIAGMatrix_set_offset(DIAGMatrix* mat, const sidx_t* offset, const idx_t size);
+extern void DIAGMatrix_set_data(DIAGMatrix* mat, const fp_t* data, const idx_t size);
+extern void DIAGMatrix_free(DIAGMatrix* mat);
+
+extern SparseMatrix DIAGMatrix_sparse_matrix(const DIAGMatrix* self);
+
 // Converters
 
 // Converts CSRMatrix to COOMatrix (does not free existing CSRMatrix)
@@ -224,5 +249,18 @@ extern CSCMatrix COO_to_CSC(COOMatrix* mat);
 extern CSCMatrix CSR_to_CSC(const CSRMatrix* mat);
 // Converts CSCMatrix to CSRMatrix (does not free existing CSCMatrix)
 extern CSRMatrix CSC_to_CSR(const CSCMatrix* mat);
+// TODO: Implement these
+// Converts DIAGMatrix to COOMatrix (does not free existing DIAGMatrix)
+extern COOMatrix DIAG_to_COO(const DIAGMatrix* mat);
+// Converts COOMatrix to DIAGMatrix (does not free existing COOMatrix)
+extern DIAGMatrix COO_to_DIAG(const COOMatrix* mat);
+// Converts DIAGMatrix to CSRMatrix (does not free existing DIAGMatrix)
+extern CSRMatrix DIAG_to_CSR(const DIAGMatrix* mat);
+// Converts CSRMatrix to DIAGMatrix (does not free existing CSRMatrix)
+extern DIAGMatrix CSR_to_DIAG(const CSRMatrix* mat);
+// Converts DIAGMatrix to CSCMatrix (does not free existing DIAGMatrix)
+extern CSCMatrix DIAG_to_CSC(const DIAGMatrix* mat);
+// Converts CSCMatrix to DIAGMatrix (does not free existing CSCMatrix)
+extern DIAGMatrix CSC_to_DIAG(const CSCMatrix* mat);
 
 #endif // SPARSEC_SPARSE_MATRIX_H_
