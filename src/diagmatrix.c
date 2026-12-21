@@ -28,11 +28,11 @@ static inline idx_t idx_t_max(const idx_t a, const idx_t b) {
     return (a > b ? a : b);
 }
 
-static inline idx_t sidx_t_min(const sidx_t a, const sidx_t b) {
+static inline sidx_t sidx_t_min(const sidx_t a, const sidx_t b) {
     return (a < b ? a : b);
 }
 
-static inline idx_t sidx_t_max(const sidx_t a, const sidx_t b) {
+static inline sidx_t sidx_t_max(const sidx_t a, const sidx_t b) {
     return (a > b ? a : b);
 }
 
@@ -161,7 +161,7 @@ MatvecError DIAGMatrix_matvec(
     for (idx_t idiag = 0; idiag < self->ndiags; idiag++) {
         const sidx_t off = self->offset[idiag];
         // First element of input vector
-        const idx_t in_start = sidx_t_max(0, off);
+        const idx_t in_start = (idx_t) sidx_t_max(0, off);
         // Final element of input vector
         const idx_t in_stop = (idx_t) (
             sidx_t_min(0, off) + (sidx_t) self->nrows
