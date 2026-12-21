@@ -172,7 +172,7 @@ MatvecError DIAGMatrix_matvec(
         const idx_t data_off = idiag * self->mindim;
         for (idx_t idx = 0; idx < (in_stop - in_start); idx++) {
             out_vec->array[out_start + idx] += 
-                self->data[data_off + idx] * in_vec[in_start + idx];
+                self->data[data_off + idx] * in_vec->array[in_start + idx];
         }
     }
     return NO_ERROR;
