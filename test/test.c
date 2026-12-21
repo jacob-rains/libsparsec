@@ -21,6 +21,7 @@
 #include "test_coomatrix.c"
 #include "test_cscmatrix.c"
 #include "test_csrmatrix.c"
+#include "test_diagmatrix.c"
 #include "test_jacobipreconditioner.c"
 #include "test_pbicgstab.c"
 #include "test_pcg.c"
@@ -37,9 +38,11 @@ int main() {
         test_csrmatrix_compression_ratio,
         test_cscmatrix_compression_ratio,
         test_coomatrix_compression_ratio,
+        test_diagmatrix_compression_ratio,
         test_csrmatrix_get,
         test_cscmatrix_get,
         test_coomatrix_get,
+        test_diagmatrix_get,
         test_csr_to_coo,
         test_coo_to_csr,
         test_csc_to_coo,
@@ -54,6 +57,7 @@ int main() {
         test_coomatrix_matvecs,
         test_csrmatrix_matvecs,
         test_cscmatrix_matvecs,
+        test_diagmatrix_matvecs,
         test_cg_step,
         test_cg,
         test_pcg_step,

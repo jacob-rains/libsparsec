@@ -24,6 +24,10 @@ static inline idx_t idx_t_min(const idx_t a, const idx_t b) {
     return (a < b ? a : b);
 }
 
+static inline idx_t sidx_t_abs(const sidx_t a) {
+    return (a < 0 ? -a : a);
+}
+
 DIAGMatrix DIAGMatrix_init(
     const idx_t nrows,
     const idx_t ncols,
@@ -53,7 +57,7 @@ void DIAGMatrix_set_offset(
     if (mat->ndiags != size) {
         fprintf(
             stderr,
-            __FILE__ "/DIAGMatrix_set_row_ptrs: Dimension mismatch (%zu != %zu)\n",
+            __FILE__ "/DIAGMatrix_set_offset: Dimension mismatch (%zu != %zu)\n",
             mat->ndiags,
             size
         );
@@ -108,36 +112,22 @@ idx_t DIAGMatrix_ncols(const void* ptr) {
 
 idx_t DIAGMatrix_nnz(const void* ptr) {
     const DIAGMatrix* self = (DIAGMatrix*) ptr;
-    return self->nonzeros;
+    idx_t nnz = 0;
+    for (idx_t i = 0; i < self->mindim * self->ndiags; i++) {
+        nnz += (self->data[i] != 0);
+    }
+    return nnz;
 }
 
 fp_t DIAGMatrix_get(const void* ptr, const idx_t row, const idx_t col) {
     const DIAGMatrix* self = (DIAGMatrix*) ptr;
 
-    idx_t left_ptr = self->row_ptrs[row];
-    idx_t right_ptr = self->row_ptrs[row + 1] - 1;
-    if (left_ptr == right_ptr + 1) return 0;
-
-    idx_t guess_ptr = (left_ptr + right_ptr) >> 1;
-
-    if (self->col_idx[left_ptr] == col) return self->data[left_ptr];
-    if (self->col_idx[right_ptr] == col) return self->data[right_ptr];
-    if (self->col_idx[guess_ptr] == col) return self->data[guess_ptr];
-
-    // binary search for column index matching given column
-    while (guess_ptr != left_ptr) {
-        const idx_t guess_col = self->col_idx[guess_ptr];
-        if (guess_col == col) return self->data[guess_ptr];
-        if (guess_col > col) right_ptr = guess_ptr;
-        else left_ptr = guess_ptr;
-        guess_ptr = (right_ptr + left_ptr) >> 1;
-    }
     return 0;
 }
 
 fp_t DIAGMatrix_compression_ratio(const void* ptr) {
     const DIAGMatrix* self = (DIAGMatrix*) ptr;
-    return (2 * ((fp_t) self->nonzeros) + ((fp_t) self->nrows) + 1)
+    return (((fp_t) self->mindim + 1) * ((fp_t) self->ndiags))
         / (((fp_t) self->nrows) * ((fp_t) self->ncols));
 }
 
@@ -149,13 +139,13 @@ MatvecError DIAGMatrix_matvec(
     const DIAGMatrix* self = (DIAGMatrix*) ptr;
     if (self->ncols != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
     if (self->nrows != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-    for (idx_t row_i = 0; row_i < self->nrows; row_i++) {
-        out_vec->array[row_i] = 0;
-        for (idx_t col_j = self->row_ptrs[row_i]; col_j < self->row_ptrs[row_i + 1]; col_j++) {
-            out_vec->array[row_i] += 
-                self->data[col_j] * in_vec->array[self->col_idx[col_j]];
-        }
-    }
+    // for (idx_t row_i = 0; row_i < self->nrows; row_i++) {
+    //     out_vec->array[row_i] = 0;
+    //     for (idx_t col_j = self->row_ptrs[row_i]; col_j < self->row_ptrs[row_i + 1]; col_j++) {
+    //         out_vec->array[row_i] += 
+    //             self->data[col_j] * in_vec->array[self->col_idx[col_j]];
+    //     }
+    // }
     return NO_ERROR;
 }
 
@@ -167,13 +157,13 @@ MatvecError DIAGMatrix_transpose_matvec(
     const DIAGMatrix* self = (DIAGMatrix*) ptr;
     if (self->nrows != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
     if (self->ncols != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-    memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
-    for (idx_t row_i = 0; row_i < self->nrows; row_i++) {
-        for (idx_t col_j = self->row_ptrs[row_i]; col_j < self->row_ptrs[row_i + 1]; col_j++) {
-            out_vec->array[self->col_idx[col_j]] += 
-                self->data[col_j] * in_vec->array[row_i];
-        }
-    }
+    // memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
+    // for (idx_t row_i = 0; row_i < self->nrows; row_i++) {
+    //     for (idx_t col_j = self->row_ptrs[row_i]; col_j < self->row_ptrs[row_i + 1]; col_j++) {
+    //         out_vec->array[self->col_idx[col_j]] += 
+    //             self->data[col_j] * in_vec->array[row_i];
+    //     }
+    // }
     return NO_ERROR;
 }
 
