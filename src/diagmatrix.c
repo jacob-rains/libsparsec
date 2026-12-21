@@ -186,13 +186,24 @@ MatvecError DIAGMatrix_transpose_matvec(
     const DIAGMatrix* self = (DIAGMatrix*) ptr;
     if (self->nrows != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
     if (self->ncols != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-    // memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
-    // for (idx_t row_i = 0; row_i < self->nrows; row_i++) {
-    //     for (idx_t col_j = self->row_ptrs[row_i]; col_j < self->row_ptrs[row_i + 1]; col_j++) {
-    //         out_vec->array[self->col_idx[col_j]] += 
-    //             self->data[col_j] * in_vec->array[row_i];
-    //     }
-    // }
+    memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
+    for (idx_t idiag = 0; idiag < self->ndiags; idiag++) {
+        const sidx_t off = -self->offset[idiag];
+        // First element of input vector
+        const idx_t in_start = (idx_t) sidx_t_max(0, off);
+        // Final element of input vector
+        const idx_t in_stop = (idx_t) (
+            sidx_t_min(0, off) + (sidx_t) self->nrows
+        );
+        // First element of output vector
+        const idx_t out_start = (idx_t) (-1 * sidx_t_min(0, off));
+        // Offset into data array for current diagonal
+        const idx_t data_off = idiag * self->mindim;
+        for (idx_t idx = 0; idx < (in_stop - in_start); idx++) {
+            out_vec->array[out_start + idx] += 
+                self->data[data_off + idx] * in_vec->array[in_start + idx];
+        }
+    }
     return NO_ERROR;
 }
 
