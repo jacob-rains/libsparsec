@@ -121,6 +121,12 @@ idx_t DIAGMatrix_nnz(const void* ptr) {
 
 fp_t DIAGMatrix_get(const void* ptr, const idx_t row, const idx_t col) {
     const DIAGMatrix* self = (DIAGMatrix*) ptr;
+    const sidx_t off = (sidx_t) col - (sidx_t) row;
+    for (idx_t i = 0; i < self->ndiags; i++) {
+        if (off == self->offset[i]) {
+            return self->data[i * self->mindim + idx_t_min(row, col)];
+        }
+    }
 
     return 0;
 }
