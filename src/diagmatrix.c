@@ -164,14 +164,14 @@ MatvecError DIAGMatrix_matvec(
         const idx_t in_start = (idx_t) sidx_t_max(0, off);
         // Final element of input vector
         const idx_t in_stop = (idx_t) (
-            sidx_t_min(0, off) + (sidx_t) self->nrows
+            sidx_t_min(0, off) + (sidx_t) self->mindim
         );
         // First element of output vector
         const idx_t out_start = (idx_t) (-1 * sidx_t_min(0, off));
         // Offset into data array for current diagonal
         const idx_t data_off = idiag * self->mindim;
         for (idx_t idx = 0; idx < (in_stop - in_start); idx++) {
-            out_vec->array[out_start + idx] += 
+            out_vec->array[out_start + idx] +=
                 self->data[data_off + idx] * in_vec->array[in_start + idx];
         }
     }
@@ -193,7 +193,7 @@ MatvecError DIAGMatrix_transpose_matvec(
         const idx_t in_start = (idx_t) sidx_t_max(0, off);
         // Final element of input vector
         const idx_t in_stop = (idx_t) (
-            sidx_t_min(0, off) + (sidx_t) self->nrows
+            sidx_t_min(0, off) + (sidx_t) self->mindim
         );
         // First element of output vector
         const idx_t out_start = (idx_t) (-1 * sidx_t_min(0, off));

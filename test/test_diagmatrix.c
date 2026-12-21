@@ -21,7 +21,7 @@ TestResult test_diagmatrix_get() {
     printf("test_diagmatrix_get()\n");
     idx_t nrows = 15;
     idx_t ncols = 10;
-    idx_t nnz = 44;
+    // idx_t nnz = 44;
     idx_t ndiags = 44;
     idx_t mindim = (nrows < ncols ? nrows : ncols);
 
@@ -146,7 +146,7 @@ TestResult test_diagmatrix_matvecs() {
     printf("test_diagmatrix_matvecs()\n");
     idx_t nrows = 8;
     idx_t ncols = 6;
-    idx_t nnz = 7;
+    // idx_t nnz = 7;
     idx_t ndiags = 3;
     idx_t mindim = (nrows < ncols ? nrows : ncols);
 
