@@ -22,7 +22,7 @@ TestResult test_diagmatrix_get() {
     idx_t nrows = 15;
     idx_t ncols = 10;
     // idx_t nnz = 44;
-    idx_t ndiags = 44;
+    idx_t ndiags = 17;
     idx_t mindim = (nrows < ncols ? nrows : ncols);
 
     DIAGMatrix diag_mat = DIAGMatrix_init(nrows, ncols, ndiags);
