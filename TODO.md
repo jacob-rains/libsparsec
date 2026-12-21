@@ -1,4 +1,3 @@
-- DIAG matrix
 - write diag(), tril(), and triu() methods for each SparseMatrix implementation.
 - Implement ILU preconditioner
 - Implement DILU preconditioner
