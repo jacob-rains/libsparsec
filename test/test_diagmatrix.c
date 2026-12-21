@@ -160,7 +160,7 @@ TestResult test_diagmatrix_matvecs() {
     // [----+--------] // Intentional blank bottom lines
     // [----+--------]
     //      ^ Intentional blank column
-    const sidx_t mat_offset[] = { -1, 0, 2 };
+    const sidx_t mat_offset[] = { -1, 0, 3 };
     const fp_t mat_data[] = {
         0, 0, 0, 0, 9, 0,
         1, 2, 0, -1, 3, 3,
