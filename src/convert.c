@@ -104,15 +104,19 @@ CSCMatrix COO_to_CSC(COOMatrix* mat) {
 COOMatrix DIAG_to_COO(const DIAGMatrix* mat) {
     SparseMatrix sp_mat = mat->sparse_matrix(mat);
     COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, sp_mat.nnz(&sp_mat));
+    idx_t coo_idx = 0;
     for (idx_t idata = 0; idata < mat->mindim * mat->ndiags; idata++) {
-        const idx_t idiag = idata / mat->mindim;
-        const sidx_t ioff = mat->offset[idiag];
-        const idx_t diag_ind = idiag % mat->mindim;
-        const idx_t row = (idx_t) (-1 * sidx_t_min(0, ioff)) + diag_ind;
-        const idx_t col = (idx_t) sidx_t_max(0, ioff) + diag_ind;
-        result.row_idx[idata] = row;
-        result.col_idx[idata] = col;
-        result.data[idata] = mat->data[idata];
+        if (mat->data[idata] != 0) {
+            const idx_t idiag = idata / mat->mindim;
+            const sidx_t ioff = mat->offset[idiag];
+            const idx_t diag_ind = idiag % mat->mindim;
+            const idx_t row = (idx_t) (-1 * sidx_t_min(0, ioff)) + diag_ind;
+            const idx_t col = (idx_t) sidx_t_max(0, ioff) + diag_ind;
+            result.row_idx[coo_idx] = row;
+            result.col_idx[coo_idx] = col;
+            result.data[coo_idx] = mat->data[idata];
+            coo_idx++;
+        }
     }
     return result;
 }

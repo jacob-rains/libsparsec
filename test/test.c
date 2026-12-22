@@ -48,6 +48,7 @@ int main() {
         test_coo_to_csr,
         test_csc_to_coo,
         test_coo_to_csc,
+        test_diag_to_coo,
         test_csr_to_csc,
         test_csc_to_csr,
         test_coo_sort_row,
