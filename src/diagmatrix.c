@@ -24,20 +24,12 @@ static inline idx_t idx_t_min(const idx_t a, const idx_t b) {
     return (a < b ? a : b);
 }
 
-static inline idx_t idx_t_max(const idx_t a, const idx_t b) {
-    return (a > b ? a : b);
-}
-
 static inline sidx_t sidx_t_min(const sidx_t a, const sidx_t b) {
     return (a < b ? a : b);
 }
 
 static inline sidx_t sidx_t_max(const sidx_t a, const sidx_t b) {
     return (a > b ? a : b);
-}
-
-static inline idx_t sidx_t_abs(const sidx_t a) {
-    return (a < 0 ? -a : a);
 }
 
 DIAGMatrix DIAGMatrix_init(
