@@ -109,7 +109,7 @@ COOMatrix DIAG_to_COO(const DIAGMatrix* mat) {
         if (mat->data[idata] != 0) {
             const idx_t idiag = idata / mat->mindim;
             const sidx_t ioff = mat->offset[idiag];
-            const idx_t diag_ind = idiag % mat->mindim;
+            const idx_t diag_ind = idata % mat->mindim;
             const idx_t row = (idx_t) (-1 * sidx_t_min(0, ioff)) + diag_ind;
             const idx_t col = (idx_t) sidx_t_max(0, ioff) + diag_ind;
             result.row_idx[coo_idx] = row;

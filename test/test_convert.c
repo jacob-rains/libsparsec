@@ -350,18 +350,6 @@ TestResult test_csc_to_csr() {
         92, -97, -70, 40, 9, -32, 36, 72, 52, -21, 95 
     };
 
-    printf("True rows:\n");
-    print_idx_t_array(true_coo_rows, nnz);
-    printf("Test rows:\n");
-    print_idx_t_array(coo_mat.row_idx, coo_mat.nonzeros);
-    printf("True cols:\n");
-    print_idx_t_array(true_coo_cols, nnz);
-    printf("Test cols:\n");
-    print_idx_t_array(coo_mat.col_idx, coo_mat.nonzeros);
-    printf("True data:\n");
-    print_fp_t_array(true_coo_data, nnz);
-    printf("Test data:\n");
-    print_fp_t_array(coo_mat.data, coo_mat.nonzeros);
     if (memcmp(coo_mat.row_idx, true_coo_rows, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
     if (memcmp(coo_mat.col_idx, true_coo_cols, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
     if (memcmp(coo_mat.data, true_coo_data, nnz * sizeof(fp_t)) != 0) return fail_test(__LINE__);
