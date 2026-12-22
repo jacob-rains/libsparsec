@@ -24,6 +24,9 @@ CFLAGS := -O3 -Wall -Wextra
 AR := ar
 ARFLAGS := -rcs
 
+# Valgrind test flags
+VALGRIND_FLAGS := -s --leak-check=full --show-leak-kinds=all --track-origins=yes
+
 # External libraries used
 EXT_LIBS := m
 
@@ -104,7 +107,7 @@ re-test: clean test
 .PHONY: re-test
 
 valgrind: $(TEST)
-	valgrind -s --leak-check=full --show-leak-kinds=all --track-origins=yes ./$(TEST)
+	valgrind $(VALGRIND_FLAGS) ./$(TEST)
 
 # Format sources
 format:
