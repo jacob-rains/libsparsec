@@ -184,7 +184,7 @@ MatvecError CSRMatrix_transpose_matvec(
     const CSRMatrix* self = (CSRMatrix*) ptr;
     if (self->nrows != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
     if (self->ncols != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-    memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
+    Vector_set_zero(out_vec);
     for (idx_t row_i = 0; row_i < self->nrows; row_i++) {
         for (idx_t col_j = self->row_ptrs[row_i]; col_j < self->row_ptrs[row_i + 1]; col_j++) {
             out_vec->array[self->col_idx[col_j]] += 

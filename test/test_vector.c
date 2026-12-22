@@ -63,6 +63,21 @@ TestResult test_vector_norm() {
     return PASS;
 }
 
+TestResult test_vector_set_zero() {
+    printf("test_vector_set_zero()\n");
+    const fp_t vector_array[] = { 2.345, 2.3, -0.3 };
+    Vector vector = Vector_empty(3);
+    Vector_copy_array(&vector, vector_array, ARRAY_SIZE(vector_array));
+    if (Vector_norm(&vector) == 0) return fail_test(__LINE__);
+    Vector_set_zero(&vector);
+    if (Vector_norm(&vector) != 0) return fail_test(__LINE__);
+
+    Vector_free(&vector);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
 TestResult test_vector_axby() {
     printf("test_vector_axby()\n");
     const fp_t coeff_1 = 3.14;

@@ -166,7 +166,7 @@ MatvecError CSCMatrix_matvec(
     const CSCMatrix* self = (CSCMatrix*) ptr;
     if (self->ncols != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
     if (self->nrows != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-    memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
+    Vector_set_zero(out_vec);
     for (idx_t col_i = 0; col_i < self->ncols; col_i++) {
         for (idx_t row_j = self->col_ptrs[col_i]; row_j < self->col_ptrs[col_i + 1]; row_j++) {
             out_vec->array[self->row_idx[row_j]] += 

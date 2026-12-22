@@ -157,7 +157,7 @@ MatvecError DIAGMatrix_matvec(
     const DIAGMatrix* self = (DIAGMatrix*) ptr;
     if (self->ncols != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
     if (self->nrows != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-    memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
+    Vector_set_zero(out_vec);
     for (idx_t idiag = 0; idiag < self->ndiags; idiag++) {
         const sidx_t off = self->offset[idiag];
         // First element of input vector
@@ -186,7 +186,7 @@ MatvecError DIAGMatrix_transpose_matvec(
     const DIAGMatrix* self = (DIAGMatrix*) ptr;
     if (self->nrows != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
     if (self->ncols != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-    memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
+    Vector_set_zero(out_vec);
     for (idx_t idiag = 0; idiag < self->ndiags; idiag++) {
         const sidx_t off = -self->offset[idiag];
         // First element of input vector

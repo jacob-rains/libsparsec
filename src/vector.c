@@ -38,6 +38,12 @@ Vector Vector_zeros(const idx_t size) {
     return result;
 }
 
+void Vector_set_zero(Vector* vector) {
+    // We can use memset here even though fp_t is floating point
+    // because the byte 0 corresponds to 0 in floating point anyway
+    memset(vector->array, 0, vector->length * sizeof(fp_t));
+}
+
 // Size is here for size checking purposes
 void Vector_copy_array(Vector* dest, const fp_t* source, const idx_t size) {
     if (dest->length != size) {
