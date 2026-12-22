@@ -16,6 +16,14 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #include "sparsec_sparsematrix.h"
 
+static inline sidx_t sidx_t_min(const sidx_t a, const sidx_t b) {
+    return (a < b ? a : b);
+}
+
+static inline sidx_t sidx_t_max(const sidx_t a, const sidx_t b) {
+    return (a > b ? a : b);
+}
+
 // Converts CSRMatrix to COOMatrix (does not free existing CSRMatrix)
 COOMatrix CSR_to_COO(const CSRMatrix* mat) {
     COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, mat->nonzeros);
@@ -91,6 +99,27 @@ CSCMatrix COO_to_CSC(COOMatrix* mat) {
 
     return result;
 }
+
+// Converts DIAGMatrix to COOMatrix (does not free existing DIAGMatrix)
+COOMatrix DIAG_to_COO(const DIAGMatrix* mat) {
+    SparseMatrix sp_mat = mat->sparse_matrix(mat);
+    COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, sp_mat.nnz(&sp_mat));
+    for (idx_t idata = 0; idata < mat->mindim * mat->ndiags; idata++) {
+        const idx_t idiag = idata / mat->mindim;
+        const sidx_t ioff = mat->offset[idiag];
+        const idx_t diag_ind = idiag % mat->mindim;
+        const idx_t row = (idx_t) (-1 * sidx_t_min(0, ioff)) + diag_ind;
+        const idx_t col = (idx_t) sidx_t_max(0, ioff) + diag_ind;
+        result.row_idx[idata] = row;
+        result.col_idx[idata] = col;
+        result.data[idata] = mat->data[idata];
+    }
+    return result;
+}
+
+// Converts COOMatrix to DIAGMatrix (does not free existing COOMatrix)
+// TODO: Implement
+// DIAGMatrix COO_to_DIAG(const COOMatrix* mat);
 
 // Converts CSRMatrix to CSCMatrix (does not free existing CSRMatrix)
 // TODO: Improve if possible
