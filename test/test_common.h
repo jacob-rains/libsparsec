@@ -29,6 +29,8 @@
 #define ANSI_COLOR_GREEN "\x1b[32m"
 #define ANSI_COLOR_RESET "\x1b[0m"
 
+#define ARRAY_SIZE(arr) sizeof(arr) / sizeof(arr[0])
+
 typedef enum { PASS = 0, FAIL = 1 } TestResult;
 
 static fp_t error_norm(const Vector* v_1, const Vector* v_2) {

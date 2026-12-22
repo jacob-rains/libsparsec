@@ -23,7 +23,6 @@ TestResult test_diagmatrix_get() {
     idx_t ncols = 10;
     // idx_t nnz = 44;
     idx_t ndiags = 17;
-    idx_t mindim = (nrows < ncols ? nrows : ncols);
 
     DIAGMatrix diag_mat = DIAGMatrix_init(nrows, ncols, ndiags);
     // [[                 52  43     -77        ]
@@ -61,8 +60,8 @@ TestResult test_diagmatrix_get() {
          43, 20, 95,  0,  0,  0,  0,  0,  0,  0,
         -77,  0,  0,  0,  0,  0,  0,  0,  0,  0
     };
-    DIAGMatrix_set_offset(&diag_mat, mat_offset, ndiags);
-    DIAGMatrix_set_data(&diag_mat, mat_data, mindim * ndiags);
+    DIAGMatrix_set_offset(&diag_mat, mat_offset, ARRAY_SIZE(mat_offset));
+    DIAGMatrix_set_data(&diag_mat, mat_data, ARRAY_SIZE(mat_data));
     SparseMatrix sp_mat = diag_mat.sparse_matrix(&diag_mat);
 
     if (sp_mat.get(&sp_mat, 0, 1) != 0) return fail_test(__LINE__);
@@ -148,7 +147,6 @@ TestResult test_diagmatrix_matvecs() {
     idx_t ncols = 6;
     // idx_t nnz = 7;
     idx_t ndiags = 3;
-    idx_t mindim = (nrows < ncols ? nrows : ncols);
 
     DIAGMatrix mat = DIAGMatrix_init(nrows, ncols, ndiags);
     // [1   |  3     ]
@@ -166,8 +164,8 @@ TestResult test_diagmatrix_matvecs() {
         1, 2, 0, -1, 3, 3,
         3, 0, 0, 0, 0, 0
     };
-    DIAGMatrix_set_offset(&mat, mat_offset, ndiags);
-    DIAGMatrix_set_data(&mat, mat_data, mindim * ndiags);
+    DIAGMatrix_set_offset(&mat, mat_offset, ARRAY_SIZE(mat_offset));
+    DIAGMatrix_set_data(&mat, mat_data, ARRAY_SIZE(mat_data));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     Vector in_vector = Vector_empty(ncols);
@@ -180,10 +178,10 @@ TestResult test_diagmatrix_matvecs() {
     const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
     const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
     const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
-    Vector_copy_array(&in_vector, in_data, ncols);
-    Vector_copy_array(&in_vector_transpose, in_data_transpose, nrows);
-    Vector_copy_array(&out_vector_true, out_data_true, nrows);
-    Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ncols);
+    Vector_copy_array(&in_vector, in_data, ARRAY_SIZE(in_data));
+    Vector_copy_array(&in_vector_transpose, in_data_transpose, ARRAY_SIZE(in_data_transpose));
+    Vector_copy_array(&out_vector_true, out_data_true, ARRAY_SIZE(out_data_true));
+    Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ARRAY_SIZE(out_data_transpose_true));
 
     if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
     if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);

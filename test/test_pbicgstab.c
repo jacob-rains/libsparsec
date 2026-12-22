@@ -32,9 +32,9 @@ TestResult test_bicgstab_step() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    COOMatrix_set_row_idx(&mat, mat_rows, nnz);
-    COOMatrix_set_col_idx(&mat, mat_cols, nnz);
-    COOMatrix_set_data(&mat, mat_data, nnz);
+    COOMatrix_set_row_idx(&mat, mat_rows, ARRAY_SIZE(mat_rows));
+    COOMatrix_set_col_idx(&mat, mat_cols, ARRAY_SIZE(mat_cols));
+    COOMatrix_set_data(&mat, mat_data, ARRAY_SIZE(mat_data));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -50,9 +50,9 @@ TestResult test_bicgstab_step() {
     Vector guess = Vector_empty(nrows);
     Vector rhs = Vector_empty(nrows);
     Vector true_step_result = Vector_empty(nrows);
-    Vector_copy_array(&guess, init_guess_array, ncols);
-    Vector_copy_array(&true_step_result, true_step_result_array, ncols);
-    Vector_copy_array(&rhs, rhs_array, nrows);
+    Vector_copy_array(&guess, init_guess_array, ARRAY_SIZE(init_guess_array));
+    Vector_copy_array(&true_step_result, true_step_result_array, ARRAY_SIZE(true_step_result_array));
+    Vector_copy_array(&rhs, rhs_array, ARRAY_SIZE(rhs_array));
 
     // Define PBiCGStab options
     PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
@@ -98,9 +98,9 @@ TestResult test_bicgstab() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    COOMatrix_set_row_idx(&mat, mat_rows, nnz);
-    COOMatrix_set_col_idx(&mat, mat_cols, nnz);
-    COOMatrix_set_data(&mat, mat_data, nnz);
+    COOMatrix_set_row_idx(&mat, mat_rows, ARRAY_SIZE(mat_rows));
+    COOMatrix_set_col_idx(&mat, mat_cols, ARRAY_SIZE(mat_cols));
+    COOMatrix_set_data(&mat, mat_data, ARRAY_SIZE(mat_data));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -116,9 +116,9 @@ TestResult test_bicgstab() {
     Vector guess = Vector_empty(nrows);
     Vector rhs = Vector_empty(nrows);
     Vector true_solution = Vector_empty(nrows);
-    Vector_copy_array(&guess, init_guess_array, ncols);
-    Vector_copy_array(&rhs, rhs_array, nrows);
-    Vector_copy_array(&true_solution, true_solution_array, ncols);
+    Vector_copy_array(&guess, init_guess_array, ARRAY_SIZE(init_guess_array));
+    Vector_copy_array(&rhs, rhs_array, ARRAY_SIZE(rhs_array));
+    Vector_copy_array(&true_solution, true_solution_array, ARRAY_SIZE(true_solution_array));
 
     // Define PBiCGStab options
     PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
@@ -186,9 +186,9 @@ TestResult test_pbicgstab_step() {
     Vector guess = Vector_empty(nrows);
     Vector rhs = Vector_empty(nrows);
     Vector true_step_result = Vector_empty(nrows);
-    Vector_copy_array(&guess, init_guess_array, ncols);
-    Vector_copy_array(&true_step_result, true_step_result_array, ncols);
-    Vector_copy_array(&rhs, rhs_array, nrows);
+    Vector_copy_array(&guess, init_guess_array, ARRAY_SIZE(init_guess_array));
+    Vector_copy_array(&true_step_result, true_step_result_array, ARRAY_SIZE(true_step_result_array));
+    Vector_copy_array(&rhs, rhs_array, ARRAY_SIZE(rhs_array));
 
     JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
     Preconditioner precon_interface = jacobi_precon.preconditioner(&jacobi_precon);
@@ -240,9 +240,9 @@ TestResult test_pbicgstab() {
     const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
     const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
     const fp_t mat_data[] = { 4, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
-    COOMatrix_set_row_idx(&mat, mat_rows, nnz);
-    COOMatrix_set_col_idx(&mat, mat_cols, nnz);
-    COOMatrix_set_data(&mat, mat_data, nnz);
+    COOMatrix_set_row_idx(&mat, mat_rows, ARRAY_SIZE(mat_rows));
+    COOMatrix_set_col_idx(&mat, mat_cols, ARRAY_SIZE(mat_cols));
+    COOMatrix_set_data(&mat, mat_data, ARRAY_SIZE(mat_data));
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
     // Initialize vectors
@@ -258,9 +258,9 @@ TestResult test_pbicgstab() {
     Vector guess = Vector_empty(nrows);
     Vector rhs = Vector_empty(nrows);
     Vector true_solution = Vector_empty(nrows);
-    Vector_copy_array(&guess, init_guess_array, ncols);
-    Vector_copy_array(&rhs, rhs_array, nrows);
-    Vector_copy_array(&true_solution, true_solution_array, ncols);
+    Vector_copy_array(&guess, init_guess_array, ARRAY_SIZE(init_guess_array));
+    Vector_copy_array(&rhs, rhs_array, ARRAY_SIZE(rhs_array));
+    Vector_copy_array(&true_solution, true_solution_array, ARRAY_SIZE(true_solution_array));
 
     JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
     Preconditioner precon_interface = jacobi_precon.preconditioner(&jacobi_precon);

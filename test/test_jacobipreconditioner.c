@@ -37,9 +37,9 @@ TestResult test_jacobi_preconditioner() {
     const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
 
     // Copy data to CSR Matrix
-    CSRMatrix_set_row_ptrs(&mat, mat_rows, nrows + 1);
-    CSRMatrix_set_col_idx(&mat, mat_cols, nnz);
-    CSRMatrix_set_data(&mat, mat_data, nnz);
+    CSRMatrix_set_row_ptrs(&mat, mat_rows, ARRAY_SIZE(mat_rows));
+    CSRMatrix_set_col_idx(&mat, mat_cols, ARRAY_SIZE(mat_cols));
+    CSRMatrix_set_data(&mat, mat_data, ARRAY_SIZE(mat_data));
 
     // Get SparseMatrix interface from CSRMatrix
     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
@@ -53,12 +53,12 @@ TestResult test_jacobi_preconditioner() {
     // Initialize input vector
     Vector in_vec = Vector_zeros(nrows);
     const fp_t in_vec_data[] = { 1, 2, 0, -1, 3, 3 };
-    Vector_copy_array(&in_vec, in_vec_data, nrows);
+    Vector_copy_array(&in_vec, in_vec_data, ARRAY_SIZE(in_vec_data));
 
     // Initialize true result for testing
     Vector true_precon_vec = Vector_zeros(nrows);
     const fp_t true_precon_vec_data[] = { 1, 1, 0, -1, 1, 1 };
-    Vector_copy_array(&true_precon_vec, true_precon_vec_data, nrows);
+    Vector_copy_array(&true_precon_vec, true_precon_vec_data, ARRAY_SIZE(true_precon_vec_data));
 
     // Compute preconditioner from matrix
     precon.compute_preconditioner(&precon, &sp_mat);

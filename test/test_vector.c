@@ -33,8 +33,8 @@ TestResult test_vector_dot() {
     const fp_t vector_2_array[] = { -1.2, 3.33, -8 };
     Vector vector_1 = Vector_empty(3);
     Vector vector_2 = Vector_empty(3);
-    Vector_copy_array(&vector_1, vector_1_array, 3);
-    Vector_copy_array(&vector_2, vector_2_array, 3);
+    Vector_copy_array(&vector_1, vector_1_array, ARRAY_SIZE(vector_1_array));
+    Vector_copy_array(&vector_2, vector_2_array, ARRAY_SIZE(vector_2_array));
     const fp_t true_product = 2.345 * -1.2 + 2.3 * 3.33 + -.3 * -8;
     const fp_t test_product = Vector_dot(&vector_1, &vector_2);
     if (!is_close(true_product, test_product))
@@ -51,7 +51,7 @@ TestResult test_vector_norm() {
     printf("test_vector_norm()\n");
     const fp_t vector_array[] = { 2.345, 2.3, -0.3 };
     Vector vector = Vector_empty(3);
-    Vector_copy_array(&vector, vector_array, 3);
+    Vector_copy_array(&vector, vector_array, ARRAY_SIZE(vector_array));
     const fp_t true_norm = 3.298336702036346;
     const fp_t test_norm = Vector_norm(&vector);
     if (!is_close(true_norm, test_norm))
@@ -78,9 +78,9 @@ TestResult test_vector_axby() {
     Vector vector_2 = Vector_empty(3);
     Vector test_result = Vector_empty(3);
     Vector true_result = Vector_empty(3);
-    Vector_copy_array(&vector_1, vector_1_array, 3);
-    Vector_copy_array(&vector_2, vector_2_array, 3);
-    Vector_copy_array(&true_result, true_result_array, 3);
+    Vector_copy_array(&vector_1, vector_1_array, ARRAY_SIZE(vector_1_array));
+    Vector_copy_array(&vector_2, vector_2_array, ARRAY_SIZE(vector_2_array));
+    Vector_copy_array(&true_result, true_result_array, ARRAY_SIZE(true_result_array));
 
     Vector_axby(coeff_1, &vector_1, coeff_2, &vector_2, &test_result);
     if (!are_close(&true_result, &test_result))
