@@ -45,7 +45,7 @@ DIAGMatrix DIAGMatrix_init(
         .mindim = mindim,
 
         .offset = (sidx_t*) calloc(ndiags, sizeof(sidx_t)),
-        .data = (fp_t*) malloc(mindim * ndiags * sizeof(fp_t)),
+        .data = (fp_t*) calloc(mindim * ndiags, sizeof(fp_t)),
 
         .sparse_matrix = DIAGMatrix_sparse_matrix
     };
