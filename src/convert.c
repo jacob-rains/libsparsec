@@ -16,6 +16,13 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #include "sparsec_sparsematrix.h"
 
+#include <stdlib.h>
+#include <stdbool.h>
+
+static inline idx_t idx_t_min(const idx_t a, const idx_t b) {
+    return (a < b ? a : b);
+}
+
 static inline sidx_t sidx_t_min(const sidx_t a, const sidx_t b) {
     return (a < b ? a : b);
 }
@@ -105,16 +112,16 @@ COOMatrix DIAG_to_COO(const DIAGMatrix* mat) {
     SparseMatrix sp_mat = mat->sparse_matrix(mat);
     COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, sp_mat.nnz(&sp_mat));
     idx_t coo_idx = 0;
-    for (idx_t idata = 0; idata < mat->mindim * mat->ndiags; idata++) {
-        if (mat->data[idata] != 0) {
-            const idx_t idiag = idata / mat->mindim;
-            const sidx_t ioff = mat->offset[idiag];
-            const idx_t diag_ind = idata % mat->mindim;
-            const idx_t row = (idx_t) (-1 * sidx_t_min(0, ioff)) + diag_ind;
-            const idx_t col = (idx_t) sidx_t_max(0, ioff) + diag_ind;
+    for (idx_t data_i = 0; data_i < mat->mindim * mat->ndiags; data_i++) {
+        if (mat->data[data_i] != 0) {
+            const idx_t diag_i = data_i / mat->mindim;
+            const sidx_t off_i = mat->offset[diag_i];
+            const idx_t diag_ind = data_i % mat->mindim;
+            const idx_t row = (idx_t) (-1 * sidx_t_min(0, off_i)) + diag_ind;
+            const idx_t col = (idx_t) sidx_t_max(0, off_i) + diag_ind;
             result.row_idx[coo_idx] = row;
             result.col_idx[coo_idx] = col;
-            result.data[coo_idx] = mat->data[idata];
+            result.data[coo_idx] = mat->data[data_i];
             coo_idx++;
         }
     }
@@ -123,7 +130,52 @@ COOMatrix DIAG_to_COO(const DIAGMatrix* mat) {
 
 // Converts COOMatrix to DIAGMatrix (does not free existing COOMatrix)
 // TODO: Implement
-// DIAGMatrix COO_to_DIAG(const COOMatrix* mat);
+DIAGMatrix COO_to_DIAG(const COOMatrix* mat) {
+    idx_t* diags = (idx_t*) calloc(mat->nrows + mat->ncols - 1, sizeof(idx_t));
+    // Scan nonzeros and find diagonals they fall into
+    for (idx_t data_i = 0; data_i < mat->nonzeros; data_i++) {
+        const fp_t data = mat->data[data_i];
+        if (data != 0) {
+            const idx_t row_i = mat->row_idx[data_i];
+            const idx_t col_i = mat->col_idx[data_i];
+            const sidx_t off_i = (sidx_t) col_i - (sidx_t) row_i;
+            const idx_t diag_i = (idx_t) ((sidx_t) mat->nrows + off_i - 1);
+            diags[diag_i] = 1;
+        }
+    }
+    // Count number of diagonals
+    idx_t ndiags = 0;
+    for (idx_t diag_i = 0; diag_i < mat->nrows + mat->ncols - 1; diag_i++) {
+        ndiags += diags[diag_i];
+    }
+    DIAGMatrix result = DIAGMatrix_init(mat->nrows, mat->ncols, ndiags);
+    // Write offsets
+    idx_t off_i = 0;
+    for (idx_t diag_i = 0; diag_i < mat->nrows + mat->ncols - 1; diag_i++) {
+        if (diags[diag_i]) {
+            // Assign offset
+            result.offset[off_i] = (sidx_t) diag_i - (sidx_t) mat->nrows + 1;
+            // Mark the ordinate of the diagonal (if first diagonal put 0, second put 1, etc.)
+            // This way we can find the row of the data array given the offset in the next loop without searching each time.
+            diags[diag_i] = off_i;
+            off_i++;
+        }
+    }
+    // Write data to diagonals
+    for (idx_t data_i = 0; data_i < mat->nonzeros; data_i++) {
+        const fp_t data = mat->data[data_i];
+        if (data != 0) {
+            const idx_t row_i = mat->row_idx[data_i];
+            const idx_t col_i = mat->col_idx[data_i];
+            const sidx_t off_i = (sidx_t) col_i - (sidx_t) row_i;
+            const idx_t diag_i = (idx_t) ((sidx_t) mat->nrows + off_i - 1);
+            result.data[diags[diag_i] * result.mindim + idx_t_min(row_i, col_i)] = data;
+        }
+    }
+    free(diags);
+
+    return result;
+}
 
 // Converts CSRMatrix to CSCMatrix (does not free existing CSRMatrix)
 // TODO: Improve if possible
