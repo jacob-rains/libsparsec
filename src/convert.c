@@ -144,3 +144,23 @@ CSRMatrix CSC_to_CSR(const CSCMatrix* mat) {
 
     return result;
 }
+
+// Converts DIAGMatrix to CSRMatrix (does not free existing DIAGMatrix)
+// TODO: Improve if possible
+CSRMatrix DIAG_to_CSR(const DIAGMatrix* mat) {
+    COOMatrix intermed = DIAG_to_COO(mat);
+    CSRMatrix result = COO_to_CSR(&intermed);
+    COOMatrix_free(&intermed);
+
+    return result;
+}
+
+// Converts DIAGMatrix to CSCMatrix (does not free existing DIAGMatrix)
+// TODO: Improve if possible
+CSCMatrix DIAG_to_CSC(const DIAGMatrix* mat) {
+    COOMatrix intermed = DIAG_to_COO(mat);
+    CSCMatrix result = COO_to_CSC(&intermed);
+    COOMatrix_free(&intermed);
+
+    return result;
+}
