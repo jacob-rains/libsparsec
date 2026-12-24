@@ -15,6 +15,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#include "sparsec_sparsematrix.h"
 #include "test_common.h"
 #include <string.h>
 
@@ -582,6 +583,151 @@ TestResult test_diag_to_csc() {
     if (memcmp(csc_mat.data, true_csc_data, ARRAY_SIZE(true_csc_data) * sizeof(fp_t)) != 0) return fail_test(__LINE__);
 
     CSCMatrix_free(&csc_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
+TestResult test_csr_to_diag() {
+    printf("test_csr_to_diag()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t nnz = 44;
+
+    CSRMatrix csr_mat = CSRMatrix_init(nrows, ncols, nnz);
+    // [[                 52  43     -77        ]
+    //  [ 71  58          18  86  2             ]
+    //  [                -63 -66      95        ]
+    //  [        -97     -81      93  15        ]
+    //  [                 56     -13            ]
+    //  [     97  13                            ]
+    //  [                         77            ]
+    //  [-63   9              33                ]
+    //  [-66             -18   3     -45        ]
+    //  [ 78 -38           5      21            ]
+    //  [                     19  8   92        ]
+    //  [                -97 -7   4    9        ]
+    //  [-32                  36  72  52        ]
+    //  [                -21  95                ]
+    //  [                                       ]]
+    const idx_t mat_rows[] = {
+        0, 3, 8, 11, 15,
+        17, 19, 20, 23, 27,
+        31, 34, 38, 42, 44, 44
+    };
+    const idx_t mat_cols[] = {
+        4, 5, 7, 0, 1, 4, 5, 6, 4, 5, 7,
+        2, 4, 6, 7, 4, 6, 1, 2, 6, 0, 1,
+        5, 0, 4, 5, 7, 0, 1, 4, 6, 5, 6,
+        7, 4, 5, 6, 7, 0, 5, 6, 7, 4, 5
+    };
+    const fp_t mat_data[] = {
+        52, 43, -77, 71, 58, 18, 86, 20, -63, -66, 95,
+        -97, -81, 93, 15, 56, -13, 97, 13, 77, -63, 9,
+        33, -66, -18, 3, -45, 78, -38, 5, 21, 19, 80,
+        92, -97, -70, 40, 9, -32, 36, 72, 52, -21, 95
+    };
+
+    CSRMatrix_set_row_ptrs(&csr_mat, mat_rows, ARRAY_SIZE(mat_rows));
+    CSRMatrix_set_col_idx(&csr_mat, mat_cols, ARRAY_SIZE(mat_cols));
+    CSRMatrix_set_data(&csr_mat, mat_data, ARRAY_SIZE(mat_data));
+    DIAGMatrix diag_mat = CSR_to_DIAG(&csr_mat);
+    CSRMatrix_free(&csr_mat);
+
+    const sidx_t true_diag_offset[] = { -12, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 7 };
+    const fp_t true_diag_data[] = {
+        -32,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+         78,  0,  0,  0,-21,  0,  0,  0,  0,  0,
+        -66,-38,  0,  0,  0, 95,  0,  0,  0,  0,
+        -63,  0,  0,  0,-97, 36,  0,  0,  0,  0,
+          0,  9,  0,  0,  0,-70, 72,  0,  0,  0,
+          0,  0,  0,  0,  5, 19, 40, 52,  0,  0,
+          0, 97,  0,  0,-18,  0, 80,  9,  0,  0,
+          0,  0, 13,  0,  0,  3, 21, 92,  0,  0,
+          0,  0,  0,  0,  0, 33,  0,  0,  0,  0,
+         71,  0,-97,  0,  0,  0,  0,-45,  0,  0,
+          0, 58,  0,  0, 56,  0, 77,  0,  0,  0,
+          0,  0,  0,-81,  0,  0,  0,  0,  0,  0,
+          0,  0,-63,  0,-13,  0,  0,  0,  0,  0,
+          0, 18,-66, 93,  0,  0,  0,  0,  0,  0,
+         52, 86,  0, 15,  0,  0,  0,  0,  0,  0,
+         43, 20, 95,  0,  0,  0,  0,  0,  0,  0,
+        -77,  0,  0,  0,  0,  0,  0,  0,  0,  0
+    };
+    if (memcmp(diag_mat.offset, true_diag_offset, ARRAY_SIZE(true_diag_offset) * sizeof(sidx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(diag_mat.data, true_diag_data, ARRAY_SIZE(true_diag_data) * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+
+    DIAGMatrix_free(&diag_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
+TestResult test_csc_to_diag() {
+    printf("test_csc_to_diag()\n");
+    idx_t nrows = 10;
+    idx_t ncols = 15;
+    idx_t nnz = 52;
+
+    CSCMatrix csc_mat = CSCMatrix_init(nrows, ncols, nnz);
+    // [[ 76              61 -62                  98      18        ]
+    //  [        -13          88          79  34 -82  78            ]
+    //  [-11  15 -54          49      -3                 -52        ]
+    //  [        -81      62  54         -37  23          45        ]
+    //  [    -74              72                  -6 -56            ]
+    //  [         38      25     -4  -85      98     -46 -21        ]
+    //  [         78      93     -35 -95  3                         ]
+    //  [         93             -87 -47 -53     -88                ]
+    //  [  4 -59             -96 -67 -47  42 -57     -32            ]
+    //  [                                                           ]]
+    const idx_t mat_rows[] = {
+        0, 2, 8, 2, 4, 8, 1, 2, 3, 5, 6, 7, 0,
+        3, 5, 6, 0, 1, 2, 3, 4, 8, 5, 6, 7, 8,
+        2, 5, 6, 7, 8, 1, 3, 6, 7, 8, 1, 3, 5,
+        8, 0, 1, 4, 7, 1, 4, 5, 8, 0, 2, 3, 5
+    };
+    const idx_t mat_cols[] = {
+        0, 3, 6, 12, 12, 16, 22, 26, 31, 36, 40, 44, 48, 52, 52, 52
+    };
+    const fp_t mat_data[] = {
+        76, -11, 4, 15, -74, -59, -13, -54, -81, 38, 78, 93, 61,
+        62, 25, 93, -62, 88, 49, 54, 72, -96, -40, -35, -87, -67,
+        -3, -85, -95, -47, -47, 79, -37, 30, -53, 42, 34, 23, 98,
+        -57, 98, -82, -6, -88, 78, -56, -46, -32, 18, -52, 45, -21
+    };
+
+    CSCMatrix_set_row_idx(&csc_mat, mat_rows, ARRAY_SIZE(mat_rows));
+    CSCMatrix_set_col_ptrs(&csc_mat, mat_cols, ARRAY_SIZE(mat_cols));
+    CSCMatrix_set_data(&csc_mat, mat_data, ARRAY_SIZE(mat_data));
+    DIAGMatrix diag_mat = CSC_to_DIAG(&csc_mat);
+    CSCMatrix_free(&csc_mat);
+
+    const sidx_t true_diag_offset[] = { -8, -7, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12 };
+    const fp_t true_diag_data[] = {
+          4,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+          0, -59,   0,   0,   0,   0,   0,   0,   0,   0,
+          0,   0,  93,   0,   0,   0,   0,   0,   0,   0,
+          0,   0,  78,   0,   0,   0,   0,   0,   0,   0,
+          0, -74,  38,   0,   0, -96,   0,   0,   0,   0,
+        -11,   0,   0,   0,  93,   0, -67,   0,   0,   0,
+          0,  15, -81,   0,  25,   0, -87, -47,   0,   0,
+         76,   0, -54,   0,   0,   0, -35, -47,  42,   0,
+          0, -13,   0,  62,  72, -40, -95, -53, -57,   0,
+          0,   0,   0,  54,   0, -85,  30,   0,   0,   0,
+          0,   0,  49,   0,   0,   0,   0, -88, -32,   0,
+         61,  88,   0,   0,   0,  98,   0,   0,   0,   0,
+        -62,   0,  -3, -37,   0,   0,   0,   0,   0,   0,
+          0,   0,   0,  23,  -6, -46,   0,   0,   0,   0,
+          0,  79,   0,   0, -56, -21,   0,   0,   0,   0,
+          0,  34,   0,   0,   0,   0,   0,   0,   0,   0,
+          0, -82,   0,  45,   0,   0,   0,   0,   0,   0,
+         98,  78, -52,   0,   0,   0,   0,   0,   0,   0,
+         18,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+    };
+    if (memcmp(diag_mat.offset, true_diag_offset, ARRAY_SIZE(true_diag_offset) * sizeof(sidx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(diag_mat.data, true_diag_data, ARRAY_SIZE(true_diag_data) * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+
+    DIAGMatrix_free(&diag_mat);
 
     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
     return PASS;
