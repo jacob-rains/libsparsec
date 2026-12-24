@@ -17,7 +17,6 @@
 #include "sparsec_sparsematrix.h"
 
 #include <stdlib.h>
-#include <stdbool.h>
 
 static inline idx_t idx_t_min(const idx_t a, const idx_t b) {
     return (a < b ? a : b);
