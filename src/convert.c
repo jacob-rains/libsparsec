@@ -129,7 +129,6 @@ COOMatrix DIAG_to_COO(const DIAGMatrix* mat) {
 }
 
 // Converts COOMatrix to DIAGMatrix (does not free existing COOMatrix)
-// TODO: Implement
 DIAGMatrix COO_to_DIAG(const COOMatrix* mat) {
     idx_t* diags = (idx_t*) calloc(mat->nrows + mat->ncols - 1, sizeof(idx_t));
     // Scan nonzeros and find diagonals they fall into
