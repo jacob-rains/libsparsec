@@ -250,7 +250,6 @@ extern CSCMatrix COO_to_CSC(COOMatrix* mat);
 extern CSCMatrix CSR_to_CSC(const CSRMatrix* mat);
 // Converts CSCMatrix to CSRMatrix (does not free existing CSCMatrix)
 extern CSRMatrix CSC_to_CSR(const CSCMatrix* mat);
-// TODO: Implement these
 // Converts DIAGMatrix to COOMatrix (does not free existing DIAGMatrix)
 extern COOMatrix DIAG_to_COO(const DIAGMatrix* mat);
 // Converts COOMatrix to DIAGMatrix (does not free existing COOMatrix)
