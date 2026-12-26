@@ -236,6 +236,27 @@ extern void DIAGMatrix_free(DIAGMatrix* mat);
 
 extern SparseMatrix DIAGMatrix_sparse_matrix(const DIAGMatrix* self);
 
+struct EIMatrixStruct;
+typedef struct EIMatrixStruct EIMatrix;
+
+struct EIMatrixStruct {
+    idx_t width;
+    idx_t nrows;
+    idx_t ncols;
+
+    idx_t* col_idx;
+    fp_t* data;
+
+    SparseMatrix(*sparse_matrix)(const EIMatrix* self);
+};
+
+extern EIMatrix EIMatrix_init(const idx_t nrows, const idx_t ncols, const idx_t width);
+extern void EIMatrix_set_col_idx(EIMatrix* mat, const idx_t* col_indices, const idx_t size);
+extern void EIMatrix_set_data(EIMatrix* mat, const fp_t* data, const idx_t size);
+extern void EIMatrix_free(EIMatrix* mat);
+
+extern SparseMatrix EIMatrix_sparse_matrix(const EIMatrix* self);
+
 // Converters
 
 // Converts CSRMatrix to COOMatrix (does not free existing CSRMatrix)
@@ -262,5 +283,23 @@ extern DIAGMatrix CSR_to_DIAG(const CSRMatrix* mat);
 extern CSCMatrix DIAG_to_CSC(const DIAGMatrix* mat);
 // Converts CSCMatrix to DIAGMatrix (does not free existing CSCMatrix)
 extern DIAGMatrix CSC_to_DIAG(const CSCMatrix* mat);
+// TODO: Implement
+// Converts EIMatrix to COOMatrix (does not free existing EIMatrix)
+extern COOMatrix EI_to_COO(const EIMatrix* mat);
+// Converts COOMatrix to EIMatrix (does not free existing COOMatrix)
+extern EIMatrix COO_to_EI(const COOMatrix* mat);
+// Converts EIMatrix to CSRMatrix (does not free existing EIMatrix)
+extern CSRMatrix EI_to_CSR(const EIMatrix* mat);
+// Converts CSRMatrix to EIMatrix (does not free existing CSRMatrix)
+extern EIMatrix CSR_to_EI(const CSRMatrix* mat);
+// Converts EIMatrix to CSCMatrix (does not free existing EIMatrix)
+extern CSCMatrix EI_to_CSC(const EIMatrix* mat);
+// Converts CSCMatrix to EIMatrix (does not free existing CSCMatrix)
+extern EIMatrix CSC_to_EI(const CSCMatrix* mat);
+// Converts EIMatrix to DIAGMatrix (does not free existing EIMatrix)
+extern DIAGMatrix EI_to_DIAG(const EIMatrix* mat);
+// Converts DIAGMatrix to EIMatrix (does not free existing DIAGMatrix)
+extern EIMatrix DIAG_to_EI(const DIAGMatrix* mat);
+
 
 #endif // SPARSEC_SPARSE_MATRIX_H_
