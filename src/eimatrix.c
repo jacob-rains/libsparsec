@@ -111,24 +111,16 @@ idx_t EIMatrix_nnz(const void* ptr) {
 fp_t EIMatrix_get(const void* ptr, const idx_t row, const idx_t col) {
     const EIMatrix* self = (EIMatrix*) ptr;
 
-    // idx_t left_ptr = self->row_ptrs[row];
-    // idx_t right_ptr = self->row_ptrs[row + 1] - 1;
-    // if (left_ptr == right_ptr + 1) return 0;
-    //
-    // idx_t guess_ptr = (left_ptr + right_ptr) >> 1;
-    //
-    // if (self->col_idx[left_ptr] == col) return self->data[left_ptr];
-    // if (self->col_idx[right_ptr] == col) return self->data[right_ptr];
-    // if (self->col_idx[guess_ptr] == col) return self->data[guess_ptr];
-    //
-    // // binary search for column index matching given column
-    // while (guess_ptr != left_ptr) {
-    //     const idx_t guess_col = self->col_idx[guess_ptr];
-    //     if (guess_col == col) return self->data[guess_ptr];
-    //     if (guess_col > col) right_ptr = guess_ptr;
-    //     else left_ptr = guess_ptr;
-    //     guess_ptr = (right_ptr + left_ptr) >> 1;
-    // }
+    // We could use a binary search for this structure as well,
+    // but since width is likely really small it won't make that
+    // much of a difference
+    const idx_t row_ptr = row * self->width;
+    for (idx_t col_i = 0; col_i < self->width; col_i++) {
+        if (self->col_idx[row_ptr + col_i] == col) {
+            return self->data[row_ptr + col_i];
+        }
+    }
+
     return 0;
 }
 
