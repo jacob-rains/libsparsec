@@ -22,6 +22,7 @@
 #include "test_cscmatrix.c"
 #include "test_csrmatrix.c"
 #include "test_diagmatrix.c"
+#include "test_eimatrix.c"
 #include "test_jacobipreconditioner.c"
 #include "test_pbicgstab.c"
 #include "test_pcg.c"
@@ -44,6 +45,7 @@ int main() {
         test_cscmatrix_get,
         test_coomatrix_get,
         test_diagmatrix_get,
+        test_eimatrix_get,
         test_csr_to_coo,
         test_csr_to_csc,
         test_csr_to_diag,
