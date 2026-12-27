@@ -142,8 +142,9 @@ MatvecError EIMatrix_matvec(
         fp_t val_i = 0;
         const idx_t row_ptr = row_i * self->width;
         for (idx_t col_j = 0; col_j < self->width; col_j++) {
-            const idx_t col_idx = self->col_idx[row_ptr + col_j];
-            val_i += self->data[row_ptr + col_j] * in_vec->array[col_idx];
+            val_i +=
+                self->data[row_ptr + col_j]
+                * in_vec->array[self->col_idx[row_ptr + col_j]];
         }
         out_vec->array[row_i] = val_i;
     }
@@ -159,12 +160,13 @@ MatvecError EIMatrix_transpose_matvec(
     if (self->nrows != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
     if (self->ncols != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
     Vector_set_zero(out_vec);
-    // for (idx_t row_i = 0; row_i < self->nrows; row_i++) {
-    //     for (idx_t col_j = self->row_ptrs[row_i]; col_j < self->row_ptrs[row_i + 1]; col_j++) {
-    //         out_vec->array[self->col_idx[col_j]] += 
-    //             self->data[col_j] * in_vec->array[row_i];
-    //     }
-    // }
+    for (idx_t row_i = 0; row_i < self->nrows; row_i++) {
+        const idx_t row_ptr = row_i * self->width;
+        for (idx_t col_j = 0; col_j < self->width; col_j++) {
+            out_vec->array[self->col_idx[row_ptr + col_j]] +=
+                self->data[row_ptr + col_j] * in_vec->array[row_i];
+        }
+    }
     return NO_ERROR;
 }
 
