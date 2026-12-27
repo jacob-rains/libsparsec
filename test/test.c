@@ -41,6 +41,7 @@ int main() {
         test_cscmatrix_compression_ratio,
         test_coomatrix_compression_ratio,
         test_diagmatrix_compression_ratio,
+        test_eimatrix_compression_ratio,
         test_csrmatrix_get,
         test_cscmatrix_get,
         test_coomatrix_get,
