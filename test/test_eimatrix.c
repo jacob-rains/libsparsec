@@ -154,59 +154,75 @@ TestResult test_eimatrix_compression_ratio() {
     return PASS;
 }
 
-// TestResult test_csrmatrix_matvecs() {
-//     printf("test_csrmatrix_matvecs()\n");
-//     idx_t nrows = 8;
-//     idx_t ncols = 6;
-//     idx_t nnz = 7;
-//
-//     CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
-//     // [1   |  3     ]
-//     // [  2 |        ]
-//     // [----+--------] // Intentional blank line
-//     // [    | -1     ]
-//     // [    |    3   ]
-//     // [    |    9  3]
-//     // [----+--------] // Intentional blank bottom lines
-//     // [----+--------]
-//     //      ^ Intentional blank column
-//     const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
-//     const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
-//     const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
-//     CSRMatrix_set_row_ptrs(&mat, mat_rows, ARRAY_SIZE(mat_rows));
-//     CSRMatrix_set_col_idx(&mat, mat_cols, ARRAY_SIZE(mat_cols));
-//     CSRMatrix_set_data(&mat, mat_data, ARRAY_SIZE(mat_data));
-//     SparseMatrix sp_mat = mat.sparse_matrix(&mat);
-//
-//     Vector in_vector = Vector_empty(ncols);
-//     Vector in_vector_transpose = Vector_empty(nrows);
-//     Vector out_vector = Vector_empty(nrows);
-//     Vector out_vector_transpose = Vector_empty(ncols);
-//     Vector out_vector_true = Vector_empty(nrows);
-//     Vector out_vector_transpose_true = Vector_empty(ncols);
-//     const fp_t in_data[] = { 1, -1, 5, -2, 3, 2 };
-//     const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
-//     const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
-//     const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
-//     Vector_copy_array(&in_vector, in_data, ARRAY_SIZE(in_data));
-//     Vector_copy_array(&in_vector_transpose, in_data_transpose, ARRAY_SIZE(in_data_transpose));
-//     Vector_copy_array(&out_vector_true, out_data_true, ARRAY_SIZE(out_data_true));
-//     Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ARRAY_SIZE(out_data_transpose_true));
-//
-//     if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
-//     if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
-//     if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
-//     if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
-//
-//     Vector_free(&in_vector);
-//     Vector_free(&out_vector);
-//     Vector_free(&out_vector_true);
-//     Vector_free(&out_vector_transpose_true);
-//     Vector_free(&in_vector_transpose);
-//     Vector_free(&out_vector_transpose);
-//     CSRMatrix_free(&mat);
-//
-//     printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
-//     return PASS;
-// }
-//
+TestResult test_eimatrix_matvecs() {
+    printf("test_eimatrix_matvecs()\n");
+    idx_t nrows = 8;
+    idx_t ncols = 6;
+    idx_t width = 2;
+
+    EIMatrix mat = EIMatrix_init(nrows, ncols, width);
+    // [1   |  3     ]
+    // [  2 |        ]
+    // [----+--------] // Intentional blank line
+    // [    | -1     ]
+    // [    |    3   ]
+    // [    |    9  3]
+    // [----+--------] // Intentional blank bottom lines
+    // [----+--------]
+    //      ^ Intentional blank column
+    const idx_t mat_cols[] = {
+        0, 3,
+        1, 0,
+        0, 0,
+        3, 0,
+        4, 0,
+        4, 5,
+        0, 0,
+        0, 0
+    };
+    const fp_t mat_data[] = {
+        1, 3,
+        2, 0,
+        0, 0,
+       -1, 0,
+        3, 0,
+        9, 3,
+        0, 0,
+        0, 0
+    };
+    EIMatrix_set_col_idx(&mat, mat_cols, ARRAY_SIZE(mat_cols));
+    EIMatrix_set_data(&mat, mat_data, ARRAY_SIZE(mat_data));
+    SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+
+    Vector in_vector = Vector_empty(ncols);
+    Vector in_vector_transpose = Vector_empty(nrows);
+    Vector out_vector = Vector_empty(nrows);
+    Vector out_vector_transpose = Vector_empty(ncols);
+    Vector out_vector_true = Vector_empty(nrows);
+    Vector out_vector_transpose_true = Vector_empty(ncols);
+    const fp_t in_data[] = { 1, -1, 5, -2, 3, 2 };
+    const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
+    const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
+    const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
+    Vector_copy_array(&in_vector, in_data, ARRAY_SIZE(in_data));
+    Vector_copy_array(&in_vector_transpose, in_data_transpose, ARRAY_SIZE(in_data_transpose));
+    Vector_copy_array(&out_vector_true, out_data_true, ARRAY_SIZE(out_data_true));
+    Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ARRAY_SIZE(out_data_transpose_true));
+
+    if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
+    if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
+    if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
+    if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
+
+    Vector_free(&in_vector);
+    Vector_free(&out_vector);
+    Vector_free(&out_vector_true);
+    Vector_free(&out_vector_transpose_true);
+    Vector_free(&in_vector_transpose);
+    Vector_free(&out_vector_transpose);
+    EIMatrix_free(&mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+

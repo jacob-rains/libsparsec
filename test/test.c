@@ -68,6 +68,7 @@ int main() {
         test_csrmatrix_matvecs,
         test_cscmatrix_matvecs,
         test_diagmatrix_matvecs,
+        test_eimatrix_matvecs,
         test_cg_step,
         test_cg,
         test_pcg_step,
