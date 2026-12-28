@@ -33,6 +33,8 @@ typedef struct {
 
 extern Vector Vector_empty(const idx_t);
 extern Vector Vector_zeros(const idx_t);
+extern Vector Vector_rand_uniform(const idx_t);
+extern Vector Vector_rand_normal(const idx_t, const fp_t, const fp_t);
 extern void Vector_set_zero(Vector*);
 extern void Vector_copy_array(Vector*, const fp_t*, const idx_t);
 extern void Vector_copy_Vector(Vector*, const Vector*);

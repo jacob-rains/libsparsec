@@ -38,6 +38,65 @@ Vector Vector_zeros(const idx_t size) {
     return result;
 }
 
+Vector Vector_rand_uniform(const idx_t size) {
+    Vector result = {
+        .length = size,
+        .array = (fp_t*) malloc(size * sizeof(fp_t)),
+    };
+    
+    for (size_t i = 0; i < size; i++) {
+        result.array[i] = (double) rand() / RAND_MAX;
+    }
+    
+    return result;
+}
+
+// Uses Box-Muller method
+static inline double randn() {
+    // Make sure u != 0
+    const double u = (double) (rand() % RAND_MAX + 1) / RAND_MAX;
+    const double v = (double) rand() / RAND_MAX;
+    return sqrt(-2 * log(u)) * cos(2 * M_PI * v);
+}
+
+typedef struct {
+    const double x;
+    const double y;
+} DoublePair;
+
+// Returns both variates of Box-Muller method (more efficient when two are needed)
+static inline DoublePair randn_2() {
+    // Make sure u != 0
+    const double u = (double) (rand() % RAND_MAX + 1) / RAND_MAX;
+    const double v = (double) rand() / RAND_MAX;
+    const double amp = sqrt(-2 * log(u));
+    const double ang = 2 * M_PI * v;
+    const DoublePair pair = { .x = amp * cos(ang), .y = amp * sin(ang) };
+    return pair;
+}
+
+Vector Vector_rand_normal(
+    const idx_t size, 
+    const fp_t mean, 
+    const fp_t std
+) {
+    Vector result = {
+        .length = size,
+        .array = (fp_t*) malloc(size * sizeof(fp_t)),
+    };
+    
+    for (size_t i = 0; i < size - 1; i += 2) {
+        DoublePair randn_pair = randn_2();
+        result.array[i] = randn_pair.x * std + mean;
+        result.array[i + 1] = randn_pair.y * std + mean;
+    }
+    if (size % 2 == 1) {
+        result.array[size - 1] = randn() * std + mean;
+    }
+    
+    return result;
+}
+
 void Vector_set_zero(Vector* vector) {
     // We can use memset here even though fp_t is floating point
     // because the byte 0 corresponds to 0 in floating point anyway
