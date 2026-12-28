@@ -214,6 +214,8 @@ EIMatrix COO_to_EI(COOMatrix* mat) {
             current_row_width++;
         }
     }
+    // One last time in case longest row is final row
+    width = idx_t_max(width, current_row_width);
     EIMatrix result = EIMatrix_init(mat->nrows, mat->ncols, width);
     // Assign data and columns
     idx_t col_ptr = 0;
