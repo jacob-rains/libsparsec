@@ -185,6 +185,16 @@ COOMatrix EI_to_COO(const EIMatrix* mat) {
     SparseMatrix ei_sp_mat = mat->sparse_matrix(mat);
     COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, ei_sp_mat.nnz(&ei_sp_mat));
 
+    idx_t coo_idx = 0;
+    for (idx_t data_i = 0; data_i < mat->nrows * mat->width; data_i++) {
+        if (mat->data[data_i] != 0) {
+            result.row_idx[coo_idx] = data_i / mat->width;
+            result.col_idx[coo_idx] = mat->col_idx[data_i];
+            result.data[coo_idx] = mat->data[data_i];
+            coo_idx++;
+        }
+    }
+
     return result;
 }
 
