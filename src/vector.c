@@ -44,34 +44,34 @@ Vector Vector_rand_uniform(const idx_t size) {
         .array = (fp_t*) malloc(size * sizeof(fp_t)),
     };
     
-    for (size_t i = 0; i < size; i++) {
-        result.array[i] = (double) rand() / RAND_MAX;
+    for (idx_t i = 0; i < size; i++) {
+        result.array[i] = (fp_t) rand() / RAND_MAX;
     }
     
     return result;
 }
 
 // Uses Box-Muller method
-static inline double randn() {
+static inline fp_t randn() {
     // Make sure u != 0
-    const double u = (double) (rand() % RAND_MAX + 1) / RAND_MAX;
-    const double v = (double) rand() / RAND_MAX;
+    const fp_t u = (fp_t) (rand() % RAND_MAX + 1) / RAND_MAX;
+    const fp_t v = (fp_t) rand() / RAND_MAX;
     return sqrt(-2 * log(u)) * cos(2 * M_PI * v);
 }
 
 typedef struct {
-    const double x;
-    const double y;
-} DoublePair;
+    const fp_t x;
+    const fp_t y;
+} Fp_tPair;
 
 // Returns both variates of Box-Muller method (more efficient when two are needed)
-static inline DoublePair randn_2() {
+static inline Fp_tPair randn_2() {
     // Make sure u != 0
-    const double u = (double) (rand() % RAND_MAX + 1) / RAND_MAX;
-    const double v = (double) rand() / RAND_MAX;
-    const double amp = sqrt(-2 * log(u));
-    const double ang = 2 * M_PI * v;
-    const DoublePair pair = { .x = amp * cos(ang), .y = amp * sin(ang) };
+    const fp_t u = (fp_t) (rand() % RAND_MAX + 1) / RAND_MAX;
+    const fp_t v = (fp_t) rand() / RAND_MAX;
+    const fp_t amp = sqrt(-2 * log(u));
+    const fp_t ang = 2 * M_PI * v;
+    const Fp_tPair pair = { .x = amp * cos(ang), .y = amp * sin(ang) };
     return pair;
 }
 
@@ -85,8 +85,8 @@ Vector Vector_rand_normal(
         .array = (fp_t*) malloc(size * sizeof(fp_t)),
     };
     
-    for (size_t i = 0; i < size - 1; i += 2) {
-        DoublePair randn_pair = randn_2();
+    for (idx_t i = 0; i < size - 1; i += 2) {
+        Fp_tPair randn_pair = randn_2();
         result.array[i] = randn_pair.x * std + mean;
         result.array[i + 1] = randn_pair.y * std + mean;
     }
