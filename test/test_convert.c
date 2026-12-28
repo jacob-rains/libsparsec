@@ -733,3 +733,189 @@ TestResult test_csc_to_diag() {
     return PASS;
 }
 
+TestResult test_ei_to_coo() {
+    printf("test_ei_to_coo()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t width = 5;
+
+    EIMatrix ei_mat = EIMatrix_init(nrows, ncols, width);
+    // [[                 52  43     -77        ]
+    //  [ 71  58          18  86  2             ]
+    //  [                -63 -66      95        ]
+    //  [        -97     -81      93  15        ]
+    //  [                 56     -13            ]
+    //  [     97  13                            ]
+    //  [                         77            ]
+    //  [-63   9              33                ]
+    //  [-66             -18   3     -45        ]
+    //  [ 78 -38           5      21            ]
+    //  [                     19  8   92        ]
+    //  [                -97 -7   4    9        ]
+    //  [-32                  36  72  52        ]
+    //  [                -21  95                ]
+    //  [                                       ]]
+    const idx_t mat_cols[] = {
+        4, 5, 7, 0, 0,
+        0, 1, 4, 5, 6,
+        4, 5, 7, 0, 0,
+        2, 4, 6, 7, 0,
+        4, 6, 0, 0, 0,
+        1, 2, 0, 0, 0,
+        6, 0, 0, 0, 0,
+        0, 1, 5, 0, 0,
+        0, 4, 5, 7, 0,
+        0, 1, 4, 6, 0,
+        5, 6, 7, 0, 0,
+        4, 5, 6, 7, 0,
+        0, 5, 6, 7, 0,
+        4, 5, 0, 0, 0,
+        0, 0, 0, 0, 0
+    };
+    const fp_t mat_data[] = {
+         52,  43, -77,   0,   0,
+         71,  58,  18,  86,  20,
+        -63, -66,  95,   0,   0,
+        -97, -81,  93,  15,   0,
+         56, -13,   0,   0,   0,
+         97,  13,   0,   0,   0,
+         77,   0,   0,   0,   0,
+        -63,   9,  33,   0,   0,
+        -66, -18,   3, -45,   0,
+         78, -38,   5,  21,   0,
+         19,  80,  92,   0,   0,
+        -97, -70,  40,   9,   0,
+        -32,  36,  72,  52,   0,
+        -21,  95,   0,   0,   0,
+          0,   0,   0,   0,   0
+    };
+    EIMatrix_set_col_idx(&ei_mat, mat_cols, ARRAY_SIZE(mat_cols));
+    EIMatrix_set_data(&ei_mat, mat_data, ARRAY_SIZE(mat_data));
+    COOMatrix coo_mat = EI_to_COO(&ei_mat);
+    EIMatrix_free(&ei_mat);
+    const idx_t nnz = coo_mat.nonzeros;
+    COOMatrix_sort_by_row(&coo_mat);
+
+    const idx_t true_coo_rows[] = {
+        0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2,
+        3, 3, 3, 3, 4, 4, 5, 5, 6, 7, 7,
+        7, 8, 8, 8, 8, 9, 9, 9, 9, 10, 10,
+        10, 11, 11, 11, 11, 12, 12, 12, 12, 13, 13
+    };
+    const idx_t true_coo_cols[] = {
+        4, 5, 7, 0, 1, 4, 5, 6, 4, 5, 7,
+        2, 4, 6, 7, 4, 6, 1, 2, 6, 0, 1,
+        5, 0, 4, 5, 7, 0, 1, 4, 6, 5, 6,
+        7, 4, 5, 6, 7, 0, 5, 6, 7, 4, 5 
+    };
+    const fp_t true_coo_data[] = {
+        52, 43, -77, 71, 58, 18, 86, 20, -63, -66, 95,
+        -97, -81, 93, 15, 56, -13, 97, 13, 77, -63, 9,
+        33, -66, -18, 3, -45, 78, -38, 5, 21, 19, 80,
+        92, -97, -70, 40, 9, -32, 36, 72, 52, -21, 95 
+    };
+
+    if (memcmp(coo_mat.row_idx, true_coo_rows, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(coo_mat.col_idx, true_coo_cols, nnz * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(coo_mat.data, true_coo_data, nnz * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+
+    COOMatrix_free(&coo_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
+TestResult test_coo_to_ei() {
+    printf("test_coo_to_ei()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t nnz = 44;
+    idx_t width = 5;
+
+    COOMatrix coo_mat = COOMatrix_init(nrows, ncols, nnz);
+    // [[                 52  43     -77        ]
+    //  [ 71  58          18  86  2             ]
+    //  [                -63 -66      95        ]
+    //  [        -97     -81      93  15        ]
+    //  [                 56     -13            ]
+    //  [     97  13                            ]
+    //  [                         77            ]
+    //  [-63   9              33                ]
+    //  [-66             -18   3     -45        ]
+    //  [ 78 -38           5      21            ]
+    //  [                     19  8   92        ]
+    //  [                -97 -7   4    9        ]
+    //  [-32                  36  72  52        ]
+    //  [                -21  95                ]
+    //  [                                       ]]
+    const idx_t mat_rows[] = {
+        0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2,
+        3, 3, 3, 3, 4, 4, 5, 5, 6, 7, 7,
+        7, 8, 8, 8, 8, 9, 9, 9, 9, 10, 10,
+        10, 11, 11, 11, 11, 12, 12, 12, 12, 13, 13
+    };
+    const idx_t mat_cols[] = {
+        4, 5, 7, 0, 1, 4, 5, 6, 4, 5, 7,
+        2, 4, 6, 7, 4, 6, 1, 2, 6, 0, 1,
+        5, 0, 4, 5, 7, 0, 1, 4, 6, 5, 6,
+        7, 4, 5, 6, 7, 0, 5, 6, 7, 4, 5 
+    };
+    const fp_t mat_data[] = {
+        52, 43, -77, 71, 58, 18, 86, 20, -63, -66, 95,
+        -97, -81, 93, 15, 56, -13, 97, 13, 77, -63, 9,
+        33, -66, -18, 3, -45, 78, -38, 5, 21, 19, 80,
+        92, -97, -70, 40, 9, -32, 36, 72, 52, -21, 95 
+    };
+    COOMatrix_set_row_idx(&coo_mat, mat_rows, ARRAY_SIZE(mat_rows));
+    COOMatrix_set_col_idx(&coo_mat, mat_cols, ARRAY_SIZE(mat_cols));
+    COOMatrix_set_data(&coo_mat, mat_data, ARRAY_SIZE(mat_data));
+
+    EIMatrix ei_mat = COO_to_EI(&coo_mat);
+    COOMatrix_free(&coo_mat);
+    const idx_t true_ei_cols[] = {
+        4, 5, 7, 0, 0,
+        0, 1, 4, 5, 6,
+        4, 5, 7, 0, 0,
+        2, 4, 6, 7, 0,
+        4, 6, 0, 0, 0,
+        1, 2, 0, 0, 0,
+        6, 0, 0, 0, 0,
+        0, 1, 5, 0, 0,
+        0, 4, 5, 7, 0,
+        0, 1, 4, 6, 0,
+        5, 6, 7, 0, 0,
+        4, 5, 6, 7, 0,
+        0, 5, 6, 7, 0,
+        4, 5, 0, 0, 0,
+        0, 0, 0, 0, 0
+    };
+    const fp_t true_ei_data[] = {
+         52,  43, -77,   0,   0,
+         71,  58,  18,  86,  20,
+        -63, -66,  95,   0,   0,
+        -97, -81,  93,  15,   0,
+         56, -13,   0,   0,   0,
+         97,  13,   0,   0,   0,
+         77,   0,   0,   0,   0,
+        -63,   9,  33,   0,   0,
+        -66, -18,   3, -45,   0,
+         78, -38,   5,  21,   0,
+         19,  80,  92,   0,   0,
+        -97, -70,  40,   9,   0,
+        -32,  36,  72,  52,   0,
+        -21,  95,   0,   0,   0,
+          0,   0,   0,   0,   0
+    };
+
+    SparseMatrix sp_mat = ei_mat.sparse_matrix(&ei_mat);
+    if (sp_mat.nnz(&sp_mat) != nnz) return fail_test(__LINE__);
+    if (ei_mat.width != width) return fail_test(__LINE__);
+    if (memcmp(ei_mat.col_idx, true_ei_cols, ARRAY_SIZE(true_ei_cols) * sizeof(sidx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(ei_mat.data, true_ei_data, ARRAY_SIZE(true_ei_data) * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+
+    EIMatrix_free(&ei_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
