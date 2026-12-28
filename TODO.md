@@ -10,8 +10,5 @@
     - first write diag(), tril(), and triu() methods for each SparseMatrix implementation.
 - Implement DILU 
 
-## Matrices
-- Ellpack-Itpack storage
-
 ## Miscellaneous
 - Write example usages

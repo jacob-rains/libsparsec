@@ -8,7 +8,6 @@ A small sparse matrix solver library written in C.
         - Compressed Sparse Row (CSRMatrix)
         - Compressed Sparse Column (CSCMatrix)
         - Matrix Diagonal (DIAGMatrix)
-    - Planned representations:
         - Ellpack-Itpack (EIMatrix)
 - Modular solver interface for symmetric and asymmetric matrices
     - Currently implemented solvers:
