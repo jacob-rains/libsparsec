@@ -22,6 +22,10 @@ static inline idx_t idx_t_min(const idx_t a, const idx_t b) {
     return (a < b ? a : b);
 }
 
+static inline idx_t idx_t_max(const idx_t a, const idx_t b) {
+    return (a > b ? a : b);
+}
+
 static inline sidx_t sidx_t_min(const sidx_t a, const sidx_t b) {
     return (a < b ? a : b);
 }
@@ -175,6 +179,37 @@ DIAGMatrix COO_to_DIAG(const COOMatrix* mat) {
     return result;
 }
 
+// Converts EIMatrix to COOMatrix (does not free existing EIMatrix)
+// TODO: Finish implementing
+COOMatrix EI_to_COO(const EIMatrix* mat) {
+    SparseMatrix ei_sp_mat = mat->sparse_matrix(mat);
+    COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, ei_sp_mat.nnz(&ei_sp_mat));
+
+    return result;
+}
+
+// Converts COOMatrix to EIMatrix (does not free existing COOMatrix)
+// TODO: Finish implementing
+EIMatrix COO_to_EI(COOMatrix* mat) {
+    // Sort by row to enable computing row width and data placement
+    COOMatrix_sort_by_row(mat);
+    // Count width of rows
+    idx_t current_row = 0;
+    idx_t width = 0;
+    idx_t current_row_width = 0;
+    for (idx_t row_idx_i = 0; row_idx_i < mat->nonzeros; row_idx_i++) {
+        if (mat->row_idx[row_idx_i] != current_row) {
+            width = idx_t_max(width, current_row_width);
+            current_row_width = 0;
+        } else {
+            current_row_width++;
+        }
+    }
+    EIMatrix result = EIMatrix_init(mat->nrows, mat->ncols, width);
+
+    return result;
+}
+
 // Converts CSRMatrix to CSCMatrix (does not free existing CSRMatrix)
 // TODO: Improve if possible
 CSCMatrix CSR_to_CSC(const CSRMatrix* mat) {
@@ -230,6 +265,61 @@ DIAGMatrix CSR_to_DIAG(const CSRMatrix* mat) {
 DIAGMatrix CSC_to_DIAG(const CSCMatrix* mat) {
     COOMatrix intermed = CSC_to_COO(mat);
     DIAGMatrix result = COO_to_DIAG(&intermed);
+    COOMatrix_free(&intermed);
+
+    return result;
+}
+
+// Converts EIMatrix to CSRMatrix (does not free existing EIMatrix)
+// TODO: Improve if possible
+CSRMatrix EI_to_CSR(const EIMatrix* mat) {
+    COOMatrix intermed = EI_to_COO(mat);
+    CSRMatrix result = COO_to_CSR(&intermed);
+    COOMatrix_free(&intermed);
+
+    return result;
+}
+// Converts CSRMatrix to EIMatrix (does not free existing CSRMatrix)
+// TODO: Improve if possible
+EIMatrix CSR_to_EI(const CSRMatrix* mat) {
+    COOMatrix intermed = CSR_to_COO(mat);
+    EIMatrix result = COO_to_EI(&intermed);
+    COOMatrix_free(&intermed);
+
+    return result;
+}
+// Converts EIMatrix to CSCMatrix (does not free existing EIMatrix)
+// TODO: Improve if possible
+CSCMatrix EI_to_CSC(const EIMatrix* mat) {
+    COOMatrix intermed = EI_to_COO(mat);
+    CSCMatrix result = COO_to_CSC(&intermed);
+    COOMatrix_free(&intermed);
+
+    return result;
+}
+// Converts CSCMatrix to EIMatrix (does not free existing CSCMatrix)
+// TODO: Improve if possible
+EIMatrix CSC_to_EI(const CSCMatrix* mat) {
+    COOMatrix intermed = CSC_to_COO(mat);
+    EIMatrix result = COO_to_EI(&intermed);
+    COOMatrix_free(&intermed);
+
+    return result;
+}
+// Converts EIMatrix to DIAGMatrix (does not free existing EIMatrix)
+// TODO: Improve if possible
+DIAGMatrix EI_to_DIAG(const EIMatrix* mat) {
+    COOMatrix intermed = EI_to_COO(mat);
+    DIAGMatrix result = COO_to_DIAG(&intermed);
+    COOMatrix_free(&intermed);
+
+    return result;
+}
+// Converts DIAGMatrix to EIMatrix (does not free existing DIAGMatrix)
+// TODO: Improve if possible
+EIMatrix DIAG_to_EI(const DIAGMatrix* mat) {
+    COOMatrix intermed = DIAG_to_COO(mat);
+    EIMatrix result = COO_to_EI(&intermed);
     COOMatrix_free(&intermed);
 
     return result;

@@ -283,11 +283,10 @@ extern DIAGMatrix CSR_to_DIAG(const CSRMatrix* mat);
 extern CSCMatrix DIAG_to_CSC(const DIAGMatrix* mat);
 // Converts CSCMatrix to DIAGMatrix (does not free existing CSCMatrix)
 extern DIAGMatrix CSC_to_DIAG(const CSCMatrix* mat);
-// TODO: Implement
 // Converts EIMatrix to COOMatrix (does not free existing EIMatrix)
 extern COOMatrix EI_to_COO(const EIMatrix* mat);
 // Converts COOMatrix to EIMatrix (does not free existing COOMatrix)
-extern EIMatrix COO_to_EI(const COOMatrix* mat);
+extern EIMatrix COO_to_EI(COOMatrix* mat);
 // Converts EIMatrix to CSRMatrix (does not free existing EIMatrix)
 extern CSRMatrix EI_to_CSR(const EIMatrix* mat);
 // Converts CSRMatrix to EIMatrix (does not free existing CSRMatrix)
