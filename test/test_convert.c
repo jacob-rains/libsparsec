@@ -1243,3 +1243,195 @@ TestResult test_csc_to_ei() {
     return PASS;
 }
 
+TestResult test_diag_to_ei() {
+    printf("test_diag_to_ei()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t ndiags = 17;
+    idx_t nnz = 44;
+    idx_t width = 5;
+
+    DIAGMatrix diag_mat = DIAGMatrix_init(nrows, ncols, ndiags);
+    // [[                 52  43     -77        ]
+    //  [ 71  58          18  86  2             ]
+    //  [                -63 -66      95        ]
+    //  [        -97     -81      93  15        ]
+    //  [                 56     -13            ]
+    //  [     97  13                            ]
+    //  [                         77            ]
+    //  [-63   9              33                ]
+    //  [-66             -18   3     -45        ]
+    //  [ 78 -38           5      21            ]
+    //  [                     19  8   92        ]
+    //  [                -97 -7   4    9        ]
+    //  [-32                  36  72  52        ]
+    //  [                -21  95                ]
+    //  [                                       ]]
+    const sidx_t mat_offset[] = { -12, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 7 };
+    const fp_t mat_data[] = {
+        -32,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+         78,  0,  0,  0,-21,  0,  0,  0,  0,  0,
+        -66,-38,  0,  0,  0, 95,  0,  0,  0,  0,
+        -63,  0,  0,  0,-97, 36,  0,  0,  0,  0,
+          0,  9,  0,  0,  0,-70, 72,  0,  0,  0,
+          0,  0,  0,  0,  5, 19, 40, 52,  0,  0,
+          0, 97,  0,  0,-18,  0, 80,  9,  0,  0,
+          0,  0, 13,  0,  0,  3, 21, 92,  0,  0,
+          0,  0,  0,  0,  0, 33,  0,  0,  0,  0,
+         71,  0,-97,  0,  0,  0,  0,-45,  0,  0,
+          0, 58,  0,  0, 56,  0, 77,  0,  0,  0,
+          0,  0,  0,-81,  0,  0,  0,  0,  0,  0,
+          0,  0,-63,  0,-13,  0,  0,  0,  0,  0,
+          0, 18,-66, 93,  0,  0,  0,  0,  0,  0,
+         52, 86,  0, 15,  0,  0,  0,  0,  0,  0,
+         43, 20, 95,  0,  0,  0,  0,  0,  0,  0,
+        -77,  0,  0,  0,  0,  0,  0,  0,  0,  0
+    };
+    DIAGMatrix_set_offset(&diag_mat, mat_offset, ARRAY_SIZE(mat_offset));
+    DIAGMatrix_set_data(&diag_mat, mat_data, ARRAY_SIZE(mat_data));
+
+    EIMatrix ei_mat = DIAG_to_EI(&diag_mat);
+    DIAGMatrix_free(&diag_mat);
+    const idx_t true_ei_cols[] = {
+        4, 5, 7, 0, 0,
+        0, 1, 4, 5, 6,
+        4, 5, 7, 0, 0,
+        2, 4, 6, 7, 0,
+        4, 6, 0, 0, 0,
+        1, 2, 0, 0, 0,
+        6, 0, 0, 0, 0,
+        0, 1, 5, 0, 0,
+        0, 4, 5, 7, 0,
+        0, 1, 4, 6, 0,
+        5, 6, 7, 0, 0,
+        4, 5, 6, 7, 0,
+        0, 5, 6, 7, 0,
+        4, 5, 0, 0, 0,
+        0, 0, 0, 0, 0
+    };
+    const fp_t true_ei_data[] = {
+         52,  43, -77,   0,   0,
+         71,  58,  18,  86,  20,
+        -63, -66,  95,   0,   0,
+        -97, -81,  93,  15,   0,
+         56, -13,   0,   0,   0,
+         97,  13,   0,   0,   0,
+         77,   0,   0,   0,   0,
+        -63,   9,  33,   0,   0,
+        -66, -18,   3, -45,   0,
+         78, -38,   5,  21,   0,
+         19,  80,  92,   0,   0,
+        -97, -70,  40,   9,   0,
+        -32,  36,  72,  52,   0,
+        -21,  95,   0,   0,   0,
+          0,   0,   0,   0,   0
+    };
+
+    SparseMatrix sp_mat = ei_mat.sparse_matrix(&ei_mat);
+    if (sp_mat.nnz(&sp_mat) != nnz) return fail_test(__LINE__);
+    if (ei_mat.width != width) return fail_test(__LINE__);
+    if (memcmp(ei_mat.col_idx, true_ei_cols, ARRAY_SIZE(true_ei_cols) * sizeof(idx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(ei_mat.data, true_ei_data, ARRAY_SIZE(true_ei_data) * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+
+    EIMatrix_free(&ei_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
+TestResult test_ei_to_diag() {
+    printf("test_ei_to_diag()\n");
+    idx_t nrows = 15;
+    idx_t ncols = 10;
+    idx_t nnz = 44;
+    idx_t width = 5;
+    idx_t ndiags = 17;
+
+    EIMatrix ei_mat = EIMatrix_init(nrows, ncols, width);
+    // [[                 52  43     -77        ]
+    //  [ 71  58          18  86  2             ]
+    //  [                -63 -66      95        ]
+    //  [        -97     -81      93  15        ]
+    //  [                 56     -13            ]
+    //  [     97  13                            ]
+    //  [                         77            ]
+    //  [-63   9              33                ]
+    //  [-66             -18   3     -45        ]
+    //  [ 78 -38           5      21            ]
+    //  [                     19  8   92        ]
+    //  [                -97 -7   4    9        ]
+    //  [-32                  36  72  52        ]
+    //  [                -21  95                ]
+    //  [                                       ]]
+    const idx_t mat_cols[] = {
+        4, 5, 7, 0, 0,
+        0, 1, 4, 5, 6,
+        4, 5, 7, 0, 0,
+        2, 4, 6, 7, 0,
+        4, 6, 0, 0, 0,
+        1, 2, 0, 0, 0,
+        6, 0, 0, 0, 0,
+        0, 1, 5, 0, 0,
+        0, 4, 5, 7, 0,
+        0, 1, 4, 6, 0,
+        5, 6, 7, 0, 0,
+        4, 5, 6, 7, 0,
+        0, 5, 6, 7, 0,
+        4, 5, 0, 0, 0,
+        0, 0, 0, 0, 0
+    };
+    const fp_t mat_data[] = {
+         52,  43, -77,   0,   0,
+         71,  58,  18,  86,  20,
+        -63, -66,  95,   0,   0,
+        -97, -81,  93,  15,   0,
+         56, -13,   0,   0,   0,
+         97,  13,   0,   0,   0,
+         77,   0,   0,   0,   0,
+        -63,   9,  33,   0,   0,
+        -66, -18,   3, -45,   0,
+         78, -38,   5,  21,   0,
+         19,  80,  92,   0,   0,
+        -97, -70,  40,   9,   0,
+        -32,  36,  72,  52,   0,
+        -21,  95,   0,   0,   0,
+          0,   0,   0,   0,   0
+    };
+    EIMatrix_set_col_idx(&ei_mat, mat_cols, ARRAY_SIZE(mat_cols));
+    EIMatrix_set_data(&ei_mat, mat_data, ARRAY_SIZE(mat_data));
+
+    DIAGMatrix diag_mat = EI_to_DIAG(&ei_mat);
+    EIMatrix_free(&ei_mat);
+    const sidx_t true_diag_offset[] = { -12, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 7 };
+    const fp_t true_diag_data[] = {
+        -32,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+         78,  0,  0,  0,-21,  0,  0,  0,  0,  0,
+        -66,-38,  0,  0,  0, 95,  0,  0,  0,  0,
+        -63,  0,  0,  0,-97, 36,  0,  0,  0,  0,
+          0,  9,  0,  0,  0,-70, 72,  0,  0,  0,
+          0,  0,  0,  0,  5, 19, 40, 52,  0,  0,
+          0, 97,  0,  0,-18,  0, 80,  9,  0,  0,
+          0,  0, 13,  0,  0,  3, 21, 92,  0,  0,
+          0,  0,  0,  0,  0, 33,  0,  0,  0,  0,
+         71,  0,-97,  0,  0,  0,  0,-45,  0,  0,
+          0, 58,  0,  0, 56,  0, 77,  0,  0,  0,
+          0,  0,  0,-81,  0,  0,  0,  0,  0,  0,
+          0,  0,-63,  0,-13,  0,  0,  0,  0,  0,
+          0, 18,-66, 93,  0,  0,  0,  0,  0,  0,
+         52, 86,  0, 15,  0,  0,  0,  0,  0,  0,
+         43, 20, 95,  0,  0,  0,  0,  0,  0,  0,
+        -77,  0,  0,  0,  0,  0,  0,  0,  0,  0
+    };
+
+    SparseMatrix sp_mat = diag_mat.sparse_matrix(&diag_mat);
+    if (sp_mat.nnz(&sp_mat) != nnz) return fail_test(__LINE__);
+    if (diag_mat.ndiags != ndiags) return fail_test(__LINE__);
+    if (memcmp(diag_mat.offset, true_diag_offset, ARRAY_SIZE(true_diag_offset) * sizeof(sidx_t)) != 0) return fail_test(__LINE__);
+    if (memcmp(diag_mat.data, true_diag_data, ARRAY_SIZE(true_diag_data) * sizeof(fp_t)) != 0) return fail_test(__LINE__);
+
+    DIAGMatrix_free(&diag_mat);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
