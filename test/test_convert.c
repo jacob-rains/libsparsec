@@ -16,6 +16,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #include "sparsec_sparsematrix.h"
+
+// Define printf format
+#define FP_T_FMT "%.1f"
+
 #include "test_common.h"
 #include <string.h>
 
@@ -864,7 +868,7 @@ TestResult test_coo_to_ei() {
         52, 43, -77, 71, 58, 18, 86, 20, -63, -66, 95,
         -97, -81, 93, 15, 56, -13, 97, 13, 77, -63, 9,
         33, -66, -18, 3, -45, 78, -38, 5, 21, 19, 80,
-        92, -97, -70, 40, 9, -32, 36, 72, 52, -21, 95 
+        92, -97, -70, 40, 9, -32, 36, 72, 52, -21, 95
     };
     COOMatrix_set_row_idx(&coo_mat, mat_rows, ARRAY_SIZE(mat_rows));
     COOMatrix_set_col_idx(&coo_mat, mat_cols, ARRAY_SIZE(mat_cols));
@@ -907,6 +911,10 @@ TestResult test_coo_to_ei() {
           0,   0,   0,   0,   0
     };
 
+    printf("Expected data:\n");
+    print_fp_t_array(true_ei_data, ARRAY_SIZE(true_ei_data));
+    printf("Got data:\n");
+    print_fp_t_array(ei_mat.data, ei_mat.nrows * ei_mat.width);
     SparseMatrix sp_mat = ei_mat.sparse_matrix(&ei_mat);
     if (sp_mat.nnz(&sp_mat) != nnz) return fail_test(__LINE__);
     if (ei_mat.width != width) return fail_test(__LINE__);

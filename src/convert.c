@@ -210,13 +210,27 @@ EIMatrix COO_to_EI(COOMatrix* mat) {
     for (idx_t row_idx_i = 0; row_idx_i < mat->nonzeros; row_idx_i++) {
         if (mat->row_idx[row_idx_i] != current_row) {
             width = idx_t_max(width, current_row_width);
+            current_row = mat->row_idx[row_idx_i];
             current_row_width = 0;
         } else {
             current_row_width++;
         }
     }
     EIMatrix result = EIMatrix_init(mat->nrows, mat->ncols, width);
-
+    // Assign data and columns
+    idx_t col_ptr = 0;
+    current_row = 0;
+    for (idx_t data_i = 0; data_i < mat->nonzeros; data_i++) {
+        const idx_t row_i = mat->row_idx[data_i];
+        const idx_t row_ptr = row_i * width;
+        if (row_i != current_row) {
+            col_ptr = 0;
+            current_row = row_i;
+        }
+        result.col_idx[row_ptr + col_ptr] = mat->col_idx[data_i];
+        result.data[row_ptr + col_ptr] = mat->data[data_i];
+        col_ptr++;
+    }
     return result;
 }
 

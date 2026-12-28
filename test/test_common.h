@@ -24,6 +24,12 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
+// printf format for fp_t
+// Can be overridden
+#ifndef FP_T_FMT
+#define FP_T_FMT "%.15f"
+#endif
+
 #define CLOSE_TOL 1e-10
 #define ANSI_COLOR_RED "\x1b[31m"
 #define ANSI_COLOR_GREEN "\x1b[32m"
@@ -61,9 +67,9 @@ static void print_fp_t_array(const fp_t* array, const idx_t size) {
         return;
     }
     for (idx_t i = 0; i < size - 1; i++) {
-        printf("%.15f, ", array[i]);
+        printf(FP_T_FMT ", ", array[i]);
     }
-    printf("%.15f >\n", array[size - 1]);
+    printf(FP_T_FMT " >\n", array[size - 1]);
 }
 
 static bool is_close(const fp_t num_1, const fp_t num_2) {
