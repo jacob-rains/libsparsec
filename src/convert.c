@@ -180,7 +180,6 @@ DIAGMatrix COO_to_DIAG(const COOMatrix* mat) {
 }
 
 // Converts EIMatrix to COOMatrix (does not free existing EIMatrix)
-// TODO: Finish implementing
 COOMatrix EI_to_COO(const EIMatrix* mat) {
     SparseMatrix ei_sp_mat = mat->sparse_matrix(mat);
     COOMatrix result = COOMatrix_init(mat->nrows, mat->ncols, ei_sp_mat.nnz(&ei_sp_mat));
@@ -199,7 +198,6 @@ COOMatrix EI_to_COO(const EIMatrix* mat) {
 }
 
 // Converts COOMatrix to EIMatrix (does not free existing COOMatrix)
-// TODO: Finish implementing
 EIMatrix COO_to_EI(COOMatrix* mat) {
     // Sort by row to enable computing row width and data placement
     COOMatrix_sort_by_row(mat);
@@ -211,7 +209,7 @@ EIMatrix COO_to_EI(COOMatrix* mat) {
         if (mat->row_idx[row_idx_i] != current_row) {
             width = idx_t_max(width, current_row_width);
             current_row = mat->row_idx[row_idx_i];
-            current_row_width = 0;
+            current_row_width = 1;
         } else {
             current_row_width++;
         }

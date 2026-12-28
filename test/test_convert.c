@@ -17,9 +17,6 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #include "sparsec_sparsematrix.h"
 
-// Define printf format
-#define FP_T_FMT "%.1f"
-
 #include "test_common.h"
 #include <string.h>
 
@@ -911,9 +908,6 @@ TestResult test_coo_to_ei() {
           0,   0,   0,   0,   0
     };
 
-    printf("Expected data:\n");
-    print_fp_t_array(true_ei_data, ARRAY_SIZE(true_ei_data));
-    printf("Got data:\n");
     print_fp_t_array(ei_mat.data, ei_mat.nrows * ei_mat.width);
     SparseMatrix sp_mat = ei_mat.sparse_matrix(&ei_mat);
     if (sp_mat.nnz(&sp_mat) != nnz) return fail_test(__LINE__);

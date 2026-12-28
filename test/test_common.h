@@ -25,9 +25,8 @@
 #include <stdlib.h>
 
 // printf format for fp_t
-// Can be overridden
 #ifndef FP_T_FMT
-#define FP_T_FMT "%.15f"
+#define FP_T_FMT "%.1f"
 #endif
 
 #define CLOSE_TOL 1e-10
