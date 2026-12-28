@@ -31,26 +31,26 @@ typedef struct {
     fp_t* array;
 } Vector;
 
-extern Vector Vector_empty(const idx_t);
-extern Vector Vector_zeros(const idx_t);
-extern Vector Vector_rand_uniform(const idx_t);
-extern Vector Vector_rand_normal(const idx_t, const fp_t, const fp_t);
-extern void Vector_set_zero(Vector*);
-extern void Vector_copy_array(Vector*, const fp_t*, const idx_t);
-extern void Vector_copy_Vector(Vector*, const Vector*);
-extern void Vector_free(Vector*);
-extern void Vector_print(const Vector*);
+extern Vector Vector_empty(const idx_t size);
+extern Vector Vector_zeros(const idx_t size);
+extern Vector Vector_rand_uniform(const idx_t size);
+extern Vector Vector_rand_normal(const idx_t size, const fp_t mean, const fp_t std);
+extern void Vector_set_zero(Vector* vector);
+extern void Vector_copy_array(Vector* dest, const fp_t* src, const idx_t size);
+extern void Vector_copy_Vector(Vector* dest, const Vector* src);
+extern void Vector_free(Vector* vector);
+extern void Vector_print(const Vector* vector);
 
-extern fp_t Vector_dot(const Vector*, const Vector*);
-extern fp_t Vector_norm(const Vector*);
+extern fp_t Vector_dot(const Vector* vector_1, const Vector* vector_2);
+extern fp_t Vector_norm(const Vector* vector);
 // Computes a * x + b * y, where a & b are scalars
 // and x & y are vectors
 extern void Vector_axby(
-    const fp_t,
-    const Vector*,
-    const fp_t,
-    const Vector*,
-    Vector*
+    const fp_t a,
+    const Vector* x,
+    const fp_t b,
+    const Vector* y,
+    Vector* result
 );
 
 typedef enum {
