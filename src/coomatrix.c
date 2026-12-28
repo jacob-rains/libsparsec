@@ -33,7 +33,7 @@ COOMatrix COOMatrix_init(
 
         .row_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
         .col_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
-        .data = (fp_t*) malloc(nnz * sizeof(fp_t)),
+        .data = (fp_t*) calloc(nnz, sizeof(fp_t)),
 
         .sparse_matrix = COOMatrix_sparse_matrix
     };

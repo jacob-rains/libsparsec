@@ -33,7 +33,7 @@ CSRMatrix CSRMatrix_init(
 
         .row_ptrs = (idx_t*) calloc(nrows + 1, sizeof(idx_t)),
         .col_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
-        .data = (fp_t*) malloc(nnz * sizeof(fp_t)),
+        .data = (fp_t*) calloc(nnz, sizeof(fp_t)),
 
         .sparse_matrix = CSRMatrix_sparse_matrix
     };

@@ -33,7 +33,7 @@ CSCMatrix CSCMatrix_init(
 
         .row_idx = (idx_t*) calloc(nnz, sizeof(idx_t)),
         .col_ptrs = (idx_t*) calloc(ncols + 1, sizeof(idx_t)),
-        .data = (fp_t*) malloc(nnz * sizeof(fp_t)),
+        .data = (fp_t*) calloc(nnz, sizeof(fp_t)),
 
         .sparse_matrix = CSCMatrix_sparse_matrix
     };
