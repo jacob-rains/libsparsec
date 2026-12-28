@@ -43,11 +43,11 @@ Vector Vector_rand_uniform(const idx_t size) {
         .length = size,
         .array = (fp_t*) malloc(size * sizeof(fp_t)),
     };
-    
+
     for (idx_t i = 0; i < size; i++) {
         result.array[i] = (fp_t) rand() / RAND_MAX;
     }
-    
+
     return result;
 }
 
@@ -76,15 +76,15 @@ static inline Fp_tPair randn_2() {
 }
 
 Vector Vector_rand_normal(
-    const idx_t size, 
-    const fp_t mean, 
+    const idx_t size,
+    const fp_t mean,
     const fp_t std
 ) {
     Vector result = {
         .length = size,
         .array = (fp_t*) malloc(size * sizeof(fp_t)),
     };
-    
+
     for (idx_t i = 0; i < size - 1; i += 2) {
         Fp_tPair randn_pair = randn_2();
         result.array[i] = randn_pair.x * std + mean;
@@ -93,7 +93,7 @@ Vector Vector_rand_normal(
     if (size % 2 == 1) {
         result.array[size - 1] = randn() * std + mean;
     }
-    
+
     return result;
 }
 
