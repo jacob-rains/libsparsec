@@ -15,6 +15,7 @@ A small sparse matrix solver library written in C.
         - Preconditioned Conjugate Gradient (PCG)
         - Biconjugate Gradient (BiCG)
     - Planned solvers:
+        - Preconditioned Conjugate Gradient Normal Equations (CGNE)
         - Generalized Minimum Residual Method (GMRES)
         - Arnoldi Eigenvalue solver
 - Modular preconditioner interface
