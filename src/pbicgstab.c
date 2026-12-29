@@ -18,6 +18,9 @@
 #include "sparsec_solvers.h"
 #include "sparsec_sparsematrix.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+
 PBiCGStab PBiCGStab_init(const PBiCGStabOptions options) {
     PBiCGStab result = {
         .options = options,
@@ -183,6 +186,37 @@ SolverResult PBiCGStab_solve(
     const Vector* rhs,
     Vector* guess
 ) {
+    // Check dimensions
+    if (matrix->nrows(matrix) != matrix->ncols(matrix)) {
+        fprintf(
+            stderr,
+            __FILE__ "/PBiCGStab_solve: Matrix not square (%zu rows != %zu cols)",
+            matrix->nrows(matrix),
+            matrix->ncols(matrix)
+        );
+        fflush(stderr);
+        exit(1);
+    }
+    if (matrix->nrows(matrix) != rhs->length) {
+        fprintf(
+            stderr,
+            __FILE__ "/PBiCGStab_solve: Matrix dimensions don't match right-hand side (%zu != %zu)",
+            matrix->nrows(matrix),
+            rhs->length
+        );
+        fflush(stderr);
+        exit(1);
+    }
+    if (guess->length != rhs->length) {
+        fprintf(
+            stderr,
+            __FILE__ "/PBiCGStab_solve: Solution vector dimension doesn't match right-hand side (%zu != %zu)",
+            guess->length,
+            rhs->length
+        );
+        fflush(stderr);
+        exit(1);
+    }
     const PBiCGStab* self = (PBiCGStab*) ptr;
     // If no preconditioner is specified, just do regular BiCGStab
     if (self->options.preconditioner == NULL) return BiCGStab_solve(self, matrix, rhs, guess);

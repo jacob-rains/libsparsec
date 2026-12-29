@@ -17,6 +17,9 @@
 #include "sparsec_solvers.h"
 #include "sparsec_sparsematrix.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+
 PCG PCG_init(const PCGOptions options) {
     PCG result = {
         .options = options,
@@ -134,6 +137,37 @@ SolverResult PCG_solve(
     const Vector* rhs,
     Vector* guess
 ) {
+    // Check dimensions
+    if (matrix->nrows(matrix) != matrix->ncols(matrix)) {
+        fprintf(
+            stderr,
+            __FILE__ "/PCG_solve: Matrix not square (%zu rows != %zu cols)",
+            matrix->nrows(matrix),
+            matrix->ncols(matrix)
+        );
+        fflush(stderr);
+        exit(1);
+    }
+    if (matrix->nrows(matrix) != rhs->length) {
+        fprintf(
+            stderr,
+            __FILE__ "/PCG_solve: Matrix dimensions don't match right-hand side (%zu != %zu)",
+            matrix->nrows(matrix),
+            rhs->length
+        );
+        fflush(stderr);
+        exit(1);
+    }
+    if (guess->length != rhs->length) {
+        fprintf(
+            stderr,
+            __FILE__ "/PCG_solve: Solution vector dimension doesn't match right-hand side (%zu != %zu)",
+            guess->length,
+            rhs->length
+        );
+        fflush(stderr);
+        exit(1);
+    }
     const PCG* self = (PCG*) ptr;
     // If no preconditioner is specified, just do regular CG
     if (self->options.preconditioner == NULL) return CG_solve(self, matrix, rhs, guess);

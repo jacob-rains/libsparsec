@@ -17,6 +17,9 @@
 #include "sparsec_solvers.h"
 #include "sparsec_sparsematrix.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+
 BiCG BiCG_init(const BiCGOptions options) {
     BiCG result = {
         .options = options,
@@ -75,6 +78,37 @@ SolverResult BiCG_solve(
     const Vector* rhs,
     Vector* guess
 ) {
+    // Check dimensions
+    if (matrix->nrows(matrix) != matrix->ncols(matrix)) {
+        fprintf(
+            stderr,
+            __FILE__ "/BiCG_solve: Matrix not square (%zu rows != %zu cols)",
+            matrix->nrows(matrix),
+            matrix->ncols(matrix)
+        );
+        fflush(stderr);
+        exit(1);
+    }
+    if (matrix->nrows(matrix) != rhs->length) {
+        fprintf(
+            stderr,
+            __FILE__ "/BiCG_solve: Matrix dimensions don't match right-hand side (%zu != %zu)",
+            matrix->nrows(matrix),
+            rhs->length
+        );
+        fflush(stderr);
+        exit(1);
+    }
+    if (guess->length != rhs->length) {
+        fprintf(
+            stderr,
+            __FILE__ "/BiCG_solve: Solution vector dimension doesn't match right-hand side (%zu != %zu)",
+            guess->length,
+            rhs->length
+        );
+        fflush(stderr);
+        exit(1);
+    }
     const BiCG* self = (BiCG*) ptr;
     // Initialize vectors
     Vector residual = Vector_empty(rhs->length);
