@@ -169,6 +169,17 @@ fp_t Vector_norm(const Vector* vector) {
     return sqrt(fabs(Vector_dot(vector, vector)));
 }
 
+void Vector_scale(Vector* vector, const fp_t scalar) {
+    for (idx_t i = 0; i < vector->length; i++) {
+        vector->array[i] *= scalar;
+    }
+}
+
+void Vector_normalize(Vector* vector) {
+    const fp_t norm = Vector_norm(vector);
+    Vector_scale(vector, 1.0 / norm);
+}
+
 // Computes a * x + b * y, where a & b are scalars and x & y are vectors
 void Vector_axby(
     const fp_t a,

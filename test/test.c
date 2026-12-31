@@ -35,6 +35,8 @@ int main() {
         // test_vector_print,
         test_vector_dot,
         test_vector_norm,
+        test_vector_scale,
+        test_vector_normalize,
         test_vector_set_zero,
         test_vector_axby,
         test_csrmatrix_compression_ratio,

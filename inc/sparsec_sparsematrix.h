@@ -43,6 +43,8 @@ extern void Vector_print(const Vector* vector);
 
 extern fp_t Vector_dot(const Vector* vector_1, const Vector* vector_2);
 extern fp_t Vector_norm(const Vector* vector);
+extern void Vector_scale(Vector* vector, const fp_t scalar);
+extern void Vector_normalize(Vector* vector);
 // Computes a * x + b * y, where a & b are scalars
 // and x & y are vectors
 extern void Vector_axby(

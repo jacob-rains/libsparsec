@@ -63,6 +63,40 @@ TestResult test_vector_norm() {
     return PASS;
 }
 
+TestResult test_vector_scale() {
+    printf("test_vector_scale()\n");
+    const fp_t vector_array[] = { 2.345, 2.3, -0.3 };
+    Vector vector = Vector_empty(3);
+    Vector_copy_array(&vector, vector_array, ARRAY_SIZE(vector_array));
+    const fp_t before_norm = Vector_norm(&vector);
+    const fp_t scalar = 2 * rand() - 1;
+    Vector_scale(&vector, scalar);
+    const fp_t after_norm = Vector_norm(&vector);
+    if (!is_close(after_norm / before_norm, fabs(scalar)))
+        return fail_test(__LINE__ - 1);
+
+    Vector_free(&vector);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
+TestResult test_vector_normalize() {
+    printf("test_vector_normalize()\n");
+    const fp_t vector_array[] = { 2.345, 2.3, -0.3 };
+    Vector vector = Vector_empty(3);
+    Vector_copy_array(&vector, vector_array, ARRAY_SIZE(vector_array));
+    Vector_normalize(&vector);
+    const fp_t test_norm = Vector_norm(&vector);
+    if (!is_close(test_norm, 1.0))
+        return fail_test(__LINE__ - 1);
+
+    Vector_free(&vector);
+
+    printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+    return PASS;
+}
+
 TestResult test_vector_set_zero() {
     printf("test_vector_set_zero()\n");
     const fp_t vector_array[] = { 2.345, 2.3, -0.3 };
